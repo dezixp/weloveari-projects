@@ -1,0 +1,12 @@
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
+node_modules/
+__pycache__/
+# Slicer and CAD scratch files
+*.gcode
+*.3mf.bak
+*.FCStd1
