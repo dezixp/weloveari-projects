@@ -8,7 +8,7 @@ the open, and when it works, it's offered to Ari's team. Ari decides what he use
 
 | Project | What it's for | Status |
 | --- | --- | --- |
-| [A mic anyone can hold](projects/mic/) | Every guest loud and clear in his speaker, however they hold the mic | First up |
+| [A mic anyone can hold](projects/mic/) | Every guest loud and clear in his speaker, however they hold the mic | Started |
 | A sign for the rig | "Rap or sing? Get on the mic", lit after dark | Idea |
 | Somewhere to sit | A fold-up seat he can carry and set up anywhere | Idea |
 | Staying warm | Clothing for streaming outside in the cold | Idea |
