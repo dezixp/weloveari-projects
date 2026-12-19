@@ -30,11 +30,16 @@ settings behind it.
 
 ## First prototype for the existing mic
 
-Start with a [removable grip on the wired handheld](research.md#retrofit-on-the-wired-handheld).
-There are [two versions to print](cad/README.md#retrofit-for-the-wired-m80): a long sleeve and a short collar.
-The 2025 mic was a **supercardioid**. Keep the straight-up versus 18° comparison first
-and measure both with the actual mic before choosing any angle. The cardioid predictions
-below apply to the alternative designs.
+People like to hold a mic like a candle, with its top pointing up. Ari keeps asking them to point the top at
+their mouth. So the first thing we're building is a [handle for the mic he already has](cad/README.md#the-level-grip-the-one-were-building),
+the wired [Telefunken M80](research.md#retrofit-on-the-wired-handheld). The guest holds the handle upright, and the
+mic hangs level on top, pointed at their mouth, the way a phone gimbal keeps a phone level. No motor, no battery.
+
+It doesn't fix how close the mic is held. That is the next problem.
+
+The 2025 mic was a **supercardioid**, which is why it has to point at the mouth. The cardioid predictions below
+apply to the earlier designs. A [sleeve or collar](cad/README.md#side-idea-a-sleeve-or-collar-for-the-wired-m80)
+for the same mic is a side idea.
 
 ## Ideas worth trying
 
@@ -46,14 +51,17 @@ than the reference at the lips. Below the chin, aiming toward the mouth looks be
 straight up. We can [test that difference](#test-the-angle-before-printing) with an ordinary mic.
 
 1. **Settings first.** The looper's own compressor on the guests' mic (the looper test below). Free.
-2. **Make it point up** (the one we're building: [the design](cad/)). The guest holds a handle at any angle; inside
+2. **A handle that keeps the mic level** (the one we're building: [the design](cad/README.md#the-level-grip-the-one-were-building)).
+   The guest holds it upright like a candle and the mic hangs level on top, pointed at their mouth. Hard parts:
+   swinging, rattle, the cable, drops.
+3. **Make it point up** (an earlier idea: [the design](cad/README.md#the-point-up-head-version-0-an-earlier-idea)). The guest holds a handle at any angle; inside
    the head, the capsule hangs in two pivoting rings with its weight below, to keep it pointing up within its travel. No motors, no
    battery. Hard parts: swinging, rattle, drops, and the head's size.
-3. **A mic that knows how it's held.** A printed collar with a motion sensor and a distance sensor that turns the
+4. **A mic that knows how it's held.** A printed collar with a motion sensor and a distance sensor that turns the
    guest up only when the mic points up at a face, through the looper's MIDI control of the mic level. About $30 in
    parts.
-4. **A cupping guard.** A soft printed flare that keeps hands off the ball. A cupped mic hears the speakers too.
-5. **Choose between six capsules.** The [array simulation](research.md#can-an-array-recover-a-bad-hold)
+5. **A cupping guard.** A soft printed flare that keeps hands off the ball. A cupped mic hears the speakers too.
+6. **Choose between six capsules.** The [array simulation](research.md#can-an-array-recover-a-bad-hold)
    uses a copy of the beat to choose a cleaner direction when the guest points the mic away.
    A physical test still needs synchronized channels and a suitable feed.
 

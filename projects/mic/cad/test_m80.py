@@ -86,5 +86,54 @@ class Retrofit(unittest.TestCase):
         self.assertTrue(self.solid("rings"))
 
 
+class LevelGrip(unittest.TestCase):
+    """m80-level-grip.scad: the handle must swing clear of the mic and cradle."""
+
+    MODEL = str(Path(__file__).with_name("m80-level-grip.scad"))
+
+    def setUp(self):
+        directory = tempfile.TemporaryDirectory()
+        self.addCleanup(directory.cleanup)
+        self.out = str(Path(directory.name) / "out.stl")
+        self.tool = check_fit.openscad()
+
+    def run_part(self, part, *settings):
+        args = [self.tool, "--backend=manifold", "--export-format", "binstl", "-o", self.out, "-D", f'part="{part}"']
+        for setting in settings:
+            args += ["-D", setting]
+        result = subprocess.run(args + [self.MODEL], capture_output=True, text=True)
+        return result.returncode, result.stdout + result.stderr
+
+    def solid(self, part, *settings):
+        code, log = self.run_part(part, *settings)
+        if code and EMPTY in log:
+            return False
+        self.assertEqual(code, 0, log)
+        return True
+
+    def test_swings_clear(self):
+        for pivot in (73, 90, 99):
+            for tilt in (-40, -20, 0, 20, 40):
+                with self.subTest(pivot=pivot, tilt=tilt):
+                    self.assertFalse(self.solid("collisions", f"pivot_at={pivot}", f"tilt={tilt}"))
+
+    def test_saddle_slides_clear(self):
+        for pivot in (73, 86, 99):
+            with self.subTest(pivot=pivot):
+                self.assertFalse(self.solid("saddle_check", f"pivot_at={pivot}"))
+
+    def test_planted_faults(self):
+        self.assertTrue(self.solid("collisions", "tilt=-55"))
+        self.assertTrue(self.solid("collisions", "drop=60", "tilt=-30"))
+        self.assertTrue(self.solid("saddle_check", "slide_fit=-0.3"))
+        code, log = self.run_part("saddle", "pivot_at=110")
+        self.assertIn("The saddle can't reach that far along the rail", log)
+
+    def test_parts_render(self):
+        for part in ("cradle", "saddle", "fork", "grip"):
+            with self.subTest(part=part):
+                self.assertTrue(self.solid(part))
+
+
 if __name__ == "__main__":
     unittest.main()

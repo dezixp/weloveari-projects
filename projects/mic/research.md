@@ -293,6 +293,42 @@ Compare paired times and their spread across both release signs. The window is a
 test convention. Short recordings can miss later excursions. No releases have
 been measured and no settling time follows from the field table.
 
+## Could software remove the beat instead?
+
+Looked up 2026-12-19. A newer kind of plugin keeps the voice and removes everything else, live. If it works, a guest
+could hold the mic any way they like and still be turned up. Nothing here has been tried by us, and every delay
+figure is the maker's own.
+
+| Product | Delay it adds | Price | Notes |
+|---|---:|---:|---|
+| [CEDAR Voxis](https://cedaraudio.com/plugins/voxis) | under 10 ms | £199 + tax | Plugin, Mac and Windows, out August 2026. CEDAR says it suits live speech and singing. 14-day trial. |
+| [WAVDSP Primary Vx](https://www.kvraudio.com/product/primary-vx-by-wavdsp) | under 5 ms | $699 | Plugin, Mac only so far. Made for live sound. Free trial. |
+| [L-Acoustics Source Intelligence](https://l-acoustics.com/products/source-intelligence/) | under 8.5 ms | venue hardware | Runs on L-Acoustics' own processor. Not for a street rig. |
+| [Waves Clarity Vx](https://waves.com/plugins/clarity-vx) | about 43 ms | | Too slow to play in time with. |
+| [DeepFilterNet](https://github.com/rikorose/deepfilternet) (free, open) | 20 to 40 ms | free | Trained on speech and noise, not singing over music. |
+
+[CEDAR StageVox](https://cedaraudio.com/plugins/stagevox) adds under 1 ms but only lowers steady noise. It doesn't
+separate a voice from music.
+
+What it would take in Ari's rig: he already carries a laptop running Ableton Live
+([Equipboard](https://equipboard.com/pros/ariathome)), and the RC-505mkII can
+[pass audio to and from a computer over USB](https://support.roland.com/hc/en-us/articles/4410019212187-RC-505mkII-Does-it-support-USB-audio).
+The guest's mic would have to go through the laptop and the plugin before the looper. A laptop's own in-and-out delay
+is about 7 to 8 ms at a small buffer ([Ableton forum](https://forum.ableton.com/viewtopic.php?p=1758379)), so the
+guest's voice would reach the looper roughly 12 to 18 ms late. That is like standing 4 to 6 m from a speaker.
+
+Open questions, all of them serious:
+
+- **His beat has voices in it.** Ari's loops include his own singing and beatboxing, played through the speakers. A
+  voice isolator may keep those as well as the guest. Not tested, and no source covers it.
+- **Rap and singing.** No independent review yet says how natural either plugin leaves a sung or rapped voice.
+- **A laptop in the voice path.** If the laptop stalls, the guest's mic goes with it. Today it only handles his
+  instruments.
+- **Where the guest's mic plugs in** is still not known.
+
+How to check without his rig: a Mac, any mic, a speaker playing a looped beat with singing in it, and the two free
+trials. Record the mic at the lips and at the chest, with and without the plugin.
+
 ## Cupping the ball makes it worse
 
 Rappers often wrap a hand around the ball. On a cardioid mic, that blocks the openings that make it deaf at the back,

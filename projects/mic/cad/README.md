@@ -1,4 +1,63 @@
-# The point-up head (version 0)
+# Designs for the mic
+
+## The level grip (the one we're building)
+
+![The same handle three times: tilted one way, upright, and tilted the other way. The mic on top stays level each time](m80-level-grip.jpg)
+
+People like to hold a mic like a candle, with its top pointing up. Ari keeps telling them to point the top at their
+mouth. [m80-level-grip.scad](m80-level-grip.scad) is a handle for the mic he already uses, the wired
+[Telefunken M80](../research.md#retrofit-on-the-wired-handheld), that turns the candle hold into the right one. It
+works like the handle of a phone gimbal, with no motor:
+
+- **The grip and fork (orange)** are what the guest holds, upright.
+- **The cradle (teal)** clamps onto the mic's handle with two rings.
+- **The saddle (blue)** slides along the cradle's rail and carries the pivot. The mic hangs from that one pivot,
+  38 mm above its centreline. With the pivot right above the point where the mic balances, the mic's own weight
+  keeps it level while the handle leans toward the guest or away.
+
+Leaning the handle sideways only rolls the mic around its own length, which doesn't change where it points. Turning
+it left or right, and how high and how close it is, are still up to the guest.
+
+| Part | File | Rough weight, printed solid |
+|---|---|---:|
+| Cradle | [m80-grip-cradle.stl](m80-grip-cradle.stl) | 28 g |
+| Saddle | [m80-grip-saddle.stl](m80-grip-saddle.stl) | 14 g |
+| Fork | [m80-grip-fork.stl](m80-grip-fork.stl) | 54 g |
+| Grip | [m80-grip-grip.stl](m80-grip-grip.stl) | 103 g |
+
+Lighter with normal infill. The mic itself is 430 g. Also needed: an M5 threaded rod about 85 mm long with two lock
+nuts (the pivot), two rubber O-rings or washers (they sit each side of the pivot, and tightening the nuts sets how
+freely it swings), two M3 × 16 screws and nuts (the rings), two M4 screws (to lock the saddle), one M4 × 35 bolt and
+nut (fork to grip), and 1 mm soft tape to line the rings.
+
+**Setting it up:** clamp the rings on, plug the cable in and drop it through the slot in the fork's crossbar, then
+slide the saddle until the mic sits level, or nose-up a little for guests who hold it low. Lock the saddle.
+
+**Checked on the computer** (`python3 -m unittest -v test_m80`): the handle swings 40° each way without touching the
+mic or the cradle, wherever the saddle sits, and the saddle slides without catching.
+
+**The numbers, from the file:** a mic 1 mm off balance sits 1.5° off level. At 10° off level its weight pulls it
+back with about 28 N·mm. Left to swing freely it would rock about once every 0.7 s, which is why the pivot needs
+some drag.
+
+Not known yet, and nothing here has been printed:
+
+- **Where the mic balances.** The saddle reaches from 73 to 99 mm from the mic's cable end. That range is a guess.
+- **The handle's real size.** It is traced from a photo, good to about 1 mm. The rings have 1 mm of tape to take up
+  some of that. The [gauge rings](#side-idea-a-sleeve-or-collar-for-the-wired-m80) would settle it.
+- **Swinging and rattle.** A pivot right next to a microphone can be heard. This is the biggest risk.
+- **The cable.** A stiff cable will push the mic off level. The slot in the crossbar is there to take the tug.
+- **Whether hands fall into place.** The grip has finger hollows on the far side and a thumb flat on the near side,
+  so the mic's head ends up toward the guest. That is a guess until strangers try it.
+- **Drops,** and how Ari would stow it.
+- **How close it's held.** The grip doesn't help with that. A soft chin rest on the cradle is the next idea.
+
+Printing: PETG if the printer allows it, PLA for a first try. The fork is one flat shape: print it lying down so the
+layers run along the arms. Print the grip standing up.
+
+## The point-up head (version 0, an earlier idea)
+
+This came first, when the plan was a capsule that points straight up. It is kept as a study.
 
 The design target is 60° of handle tilt. Inside the head, the capsule (the part that hears) hangs in two pivoting
 rings, like a ship's compass, with its weight below the pivots, so gravity tends to point it straight up. The mouth may be off to one side.
@@ -158,7 +217,7 @@ Set `part="grip"` or `"assembly"`, then choose `cue="rib"` or `"flat"` and `pitc
 For each combination, `part="seat_check"` should render empty. Compare both cues at the
 **same pitch** first. See the [model and handoff test](../research.md#what-if-the-grip-sets-the-angle).
 
-## Retrofit for the wired M80
+## Side idea: a sleeve or collar for the wired M80
 
 ![Two M80 microphones: one with the long teal grip sleeve, one with the short teal collar under the head. In front: the loose collar, the loose sleeve and four orange gauge rings](m80-retrofit.jpg)
 
