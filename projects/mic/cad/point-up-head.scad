@@ -15,7 +15,7 @@
 // Licence: CC BY-SA 4.0 (designs). DeZi xP and contributors.
 
 /* [View] */
-part = "assembly"; // [assembly, exploded, cradle, ring, frame, handle]
+part = "assembly"; // [assembly, collisions, exploded, cradle, ring, frame, handle]
 handle_tilt_x = 0; // degrees: the guest tilting the handle sideways
 handle_tilt_y = 0; // degrees: the guest tilting the handle forward or back
 show_grille = true;
@@ -33,8 +33,9 @@ capsule_drop = preset == "sm58" ? 8 : 1;
 capsule_out = preset == "sm58" ? 10 : 3;
 
 /* [Damping and weight] */
-magnet_d = 10; // a 10 x 3 mm disc magnet (N42) at the bottom
+magnet_d = preset == "sm58" ? 10 : 6; // a disc magnet (N42) at the bottom: 10 x 3 mm, or 6 x 3 mm
 magnet_h = 3;
+stem_d = 6; // the stem down to the magnet: room for the capsule's wire inside
 weight_mass = preset == "sm58" ? 0 : 20; // grams of brass in the stem, if the capsule alone is too light
 
 /* [Build] */
@@ -62,14 +63,18 @@ cup_top = capsule_top - capsule_out;
 cup_bottom = capsule_mid - capsule_len / 2 - wall;
 // The moving ring sits just outside everything the cup can reach.
 cup_reach = sqrt(cup_r * cup_r + max(cup_bottom * cup_bottom, capsule_top * capsule_top));
-ring_in = cup_reach + gap;
+holder_r = magnet_d / 2 + 1.5; // the magnet's holder at the bottom of the stem
+holder_len = magnet_h + 2;
+// Tilted all the way, the stem passes under the ring: the ring has to be wide enough that the stem clears its bottom.
+ring_in = max(cup_reach + gap, (ring_h / 2 + gap + stem_d / 2 * sin(max_tilt)) / cos(max_tilt));
 ring_out = ring_in + ring_t;
 ring_reach = sqrt(ring_out * ring_out + (ring_h / 2) * (ring_h / 2));
-// The magnet reaches just past the ring, and the bowl sits just past the magnet.
-stem_tip = ring_reach + gap; // distance from the pivots to the magnet's outer face
+// The magnet reaches past the ring, and far enough down that its holder clears the ring when tilted all the way.
+stem_tip = max(ring_reach + gap, holder_len + (ring_h / 2 + gap + holder_r * sin(max_tilt)) / cos(max_tilt));
 bowl_in = stem_tip + gap;
 bowl_out = bowl_in + bowl_t;
-arm_in = ring_out + gap;
+// The arms stand outside the ring, and outside the magnet's holder when it swings toward them.
+arm_in = max(ring_out + gap, stem_tip * sin(max_tilt) + holder_r * cos(max_tilt) + gap);
 arm_out = arm_in + arm_t;
 head_r = max(bowl_out, sqrt(arm_out * arm_out + (ring_h / 2) * (ring_h / 2))) + 1;
 
@@ -97,8 +102,8 @@ module cradle() {
       // Bosses out to the ring, along X, on the pivot line.
       for (s = [-1, 1]) rotate([0, s * 90, 0]) cylinder(r = boss_r, h = ring_in - gap / 2);
       // The stem down to the magnet.
-      translate([0, 0, -(stem_tip - magnet_h)]) cylinder(r = magnet_d / 2 + 1.5, h = stem_tip - magnet_h + cup_bottom + 1);
-      translate([0, 0, -stem_tip]) cylinder(r = magnet_d / 2 + 1.5, h = magnet_h);
+      translate([0, 0, -(stem_tip - holder_len)]) cylinder(d = stem_d, h = stem_tip - holder_len + cup_bottom + 1);
+      translate([0, 0, -stem_tip]) cylinder(r = holder_r, h = holder_len);
     }
     // Room for the capsule and its soft sleeve.
     translate([0, 0, cup_bottom + wall]) cylinder(r = capsule_d / 2 + iso, h = cup_top);
@@ -169,29 +174,49 @@ module handle() {
   }
 }
 
-// The grille, as a see-through outline.
-module grille() {
-  %difference() {
+// The grille's shell, and the same as a see-through outline for the pictures.
+module grille_shell() {
+  difference() {
     sphere(r = head_r + 1.5);
     sphere(r = head_r);
     translate([0, 0, -2 * head_r - bowl_out * cos(max_tilt + 12) + 2]) cube(4 * head_r, center = true);
   }
 }
+module grille() { %grille_shell(); }
 
-// How the parts move: the guest tilts the handle and frame; the ring turns on the Y pins and the cradle on the X pins,
-// so the cradle stays upright. (Tilting about X carries the ring with the frame; tilting about Y leaves it level.)
+// How the parts move. The guest tilts the handle (and the frame and grille with it). The ring turns on the frame's Y
+// pins and the cradle on the ring's X pins, by just the angles that keep the cradle upright:
+function cradle_angle(tx, ty) = -asin(sin(tx) * cos(ty));
+function ring_angle(tx, ty) = atan2(-sin(ty), cos(tx) * cos(ty));
+module at_frame(tx, ty) { rotate([tx, ty, 0]) children(); }
+module at_ring(tx, ty) { at_frame(tx, ty) rotate([0, ring_angle(tx, ty), 0]) children(); }
+module at_cradle(tx, ty) { at_ring(tx, ty) rotate([cradle_angle(tx, ty), 0, 0]) children(); }
+module cradle_and_capsule() { cradle(); capsule(); }
+
 module assembly() {
-  rotate([handle_tilt_x, handle_tilt_y, 0]) {
+  at_frame(handle_tilt_x, handle_tilt_y) {
     color("lightsteelblue") frame();
     color("silver") handle();
     if (show_grille) grille();
   }
-  color("orange") rotate([handle_tilt_x, 0, 0]) ring();
-  color("gold") cradle();
-  capsule();
+  color("orange") at_ring(handle_tilt_x, handle_tilt_y) ring();
+  color("gold") at_cradle(handle_tilt_x, handle_tilt_y) cradle();
+  at_cradle(handle_tilt_x, handle_tilt_y) capsule();
+}
+
+// The fit check: everywhere two parts would be in the same place at this tilt. If nothing is drawn, it fits.
+// check_fit.py runs this over every tilt the head should handle.
+module collisions(tx, ty) {
+  intersection() { at_cradle(tx, ty) cradle_and_capsule(); at_frame(tx, ty) frame(); }
+  intersection() { at_cradle(tx, ty) cradle_and_capsule(); at_frame(tx, ty) handle(); }
+  intersection() { at_cradle(tx, ty) cradle_and_capsule(); at_frame(tx, ty) grille_shell(); }
+  intersection() { at_cradle(tx, ty) cradle_and_capsule(); at_ring(tx, ty) ring(); }
+  intersection() { at_ring(tx, ty) ring(); at_frame(tx, ty) frame(); }
+  intersection() { at_ring(tx, ty) ring(); at_frame(tx, ty) grille_shell(); }
 }
 
 if (part == "assembly") assembly();
+else if (part == "collisions") collisions(handle_tilt_x, handle_tilt_y);
 else if (part == "exploded") {
   color("lightsteelblue") translate([0, 0, -40]) frame();
   color("orange") ring();
