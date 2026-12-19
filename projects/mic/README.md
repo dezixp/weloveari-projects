@@ -36,8 +36,9 @@ keeps its deaf side toward the speakers. Held below the chin and pointing up, a 
 no extra beat. At the chest pointing ahead, turning them up brings the beat up with them, and no setting fixes that.
 
 1. **Settings first.** The looper's own compressor on the guests' mic (the looper test below). Free.
-2. **Make it point up.** A holder where the mic hangs on a pivot below the ball, so its weight keeps the ball
-   pointing up however the handle is tilted. No motors, no battery. Hard parts: swinging, rattle, drops.
+2. **Make it point up** (the one we're building: [the design](cad/)). The guest holds a handle at any angle; inside
+   the head, the capsule hangs in two pivoting rings with its weight below, so it always points up. No motors, no
+   battery. Hard parts: swinging, rattle, drops, and the head's size.
 3. **A mic that knows how it's held.** A printed collar with a motion sensor and a distance sensor that turns the
    guest up only when the mic points up at a face, through the looper's MIDI control of the mic level. About $30 in
    parts.
