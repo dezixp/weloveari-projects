@@ -3,12 +3,12 @@
 Open community projects for ARIatHOME, by fans. **Unofficial:** not made by, endorsed by or affiliated with Ari or
 his team.
 
-Each project starts as an idea in the Cypher on [weloveari.com](https://weloveari.com/cypher), gets worked out here in
-the open, and when it works, it's offered to Ari's team. Ari decides what he uses.
+Each project starts as an idea, gets worked out here in the open, and when it works, it's offered to Ari's team. Ari
+decides what he uses.
 
 | Project | What it's for | Status |
 | --- | --- | --- |
-| [A mic anyone can hold](projects/mic/) | Every guest loud and clear in his speaker, however they hold the mic | Started |
+| [A mic anyone can hold](projects/mic/) | Every guest loud and clear in his speaker, however they hold the mic | First design ready to print |
 | A sign for the rig | "Rap or sing? Get on the mic", lit after dark | Idea |
 | Somewhere to sit | A fold-up seat he can carry and set up anywhere | Idea |
 | Staying warm | Clothing for streaming outside in the cold | Idea |
@@ -26,8 +26,8 @@ the open, and when it works, it's offered to Ari's team. Ari decides what he use
 
 ## Joining in
 
-Pick a project, read its page, and say hello in its Cypher thread. Designs, test results, drawings and notes are all
-welcome here as pull requests or issues.
+Pick a project, read its page, and open an issue to say hello or ask a question. Designs, test results, drawings and
+notes are all welcome here as pull requests or issues.
 
 ## License
 

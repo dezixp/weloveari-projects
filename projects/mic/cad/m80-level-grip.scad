@@ -7,6 +7,7 @@
 // while the handle leans toward or away from them.
 //
 // The pivot is the Y axis through the origin. The mic points along +X, at the guest.
+// The four printed parts (cradle, saddle, fork, grip) come out the way they sit on the printer's bed.
 part = "assembly"; // [assembly,cradle,saddle,fork,grip,collisions,saddle_check,report]
 tilt = 0; // how far the handle leans, degrees. Positive: its foot swings away from the guest.
 pivot_at = 90; // where the pivot sits along the mic, from its cable end. Slide the saddle to balance.
@@ -104,7 +105,11 @@ module saddle() {
         translate([-saddle_len/2,-rail_w/2-4,top+slide_fit]) cube([saddle_len,rail_w+8,3]);
         along_y() cylinder(d=tube_d,h=rail_w+8,center=true);
       }
-      along_y() cylinder(d=tube_d,h=2*half,center=true);
+      // The tube, flat down to one end of the saddle: it prints standing on that end with no supports.
+      hull() {
+        along_y() cylinder(d=tube_d,h=2*half,center=true);
+        translate([-saddle_len/2,-half,-tube_d/2]) cube([1,2*half,tube_d]);
+      }
     }
     along_y() cylinder(d=axle_d,h=2*half+2,center=true,$fn=32);
     // channel for the rail, and the gap between the lips for the posts
@@ -119,7 +124,7 @@ module fork() {
   difference() {
     union() {
       for(s=[-1,1]) hull() {
-        translate([0,s*arm_y,0]) along_y() cylinder(d=arm_x,h=arm_t,center=true);
+        translate([0,s*arm_y,arm_x/2-arm_t/2]) along_x() cylinder(d=arm_t,h=arm_x,center=true);
         translate([-arm_x/2,s*arm_y-arm_t/2,-drop-bar_h]) cube([arm_x,arm_t,bar_h]);
       }
       translate([-arm_x/2,-arm_y-arm_t/2,-drop-bar_h]) cube([arm_x,2*arm_y+arm_t,bar_h]);
@@ -145,17 +150,22 @@ module grip() {
     // Finger hollows on the far side and a thumb flat on the near side, so the hand
     // falls into place with the mic's head toward the guest. A guess: test it.
     for(i=[0:3]) translate([-grip_d/2-7,0,top-34-i*21]) along_y() cylinder(r=11,h=grip_d+2,center=true);
-    translate([grip_d/2-2.5,-grip_d/2,top-30]) cube([10,grip_d,24]);
+    // its top slopes at 45 degrees so it prints without sagging
+    translate([grip_d/2-2.5,grip_d/2,top-30]) rotate([90,0,0]) linear_extrude(grip_d) polygon([[0,0],[10,0],[10,34],[0,24]]);
   }
 }
 
 module held() { rotate([0,tilt,0]) { fork(); grip(); } }
 
 if(part=="assembly") { mic(); color("#008982") cradle(); color("#1f5f8b") saddle(); color("#d9822b") held(); }
-else if(part=="cradle") translate([pivot_at,0,pivot_up]) cradle();
-else if(part=="saddle") saddle();
-else if(part=="fork") fork();
-else if(part=="grip") grip();
+// Standing on the wide ring's end, so the layers run around both rings. The top ring needs supports.
+else if(part=="cradle") translate([0,0,rings[1]+ring_w/2]) rotate([0,90,0]) translate([pivot_at,0,pivot_up]) cradle();
+// Standing on one end.
+else if(part=="saddle") translate([0,0,saddle_len/2]) rotate([0,-90,0]) saddle();
+// Lying flat, so the layers run along the arms.
+else if(part=="fork") translate([0,0,arm_x/2]) rotate([0,-90,0]) fork();
+// Standing on its foot.
+else if(part=="grip") translate([0,0,drop+bar_h+grip_len]) grip();
 // Both must be empty. The saddle is left out of the first: it is the pivot.
 else if(part=="collisions") intersection() { held(); union() { mic(); cradle(); } }
 else if(part=="saddle_check") intersection() { saddle(); union() { mic(); cradle(); } }

@@ -21,7 +21,7 @@ it left or right, and how high and how close it is, are still up to the guest.
 | Part | File | Rough weight, printed solid |
 |---|---|---:|
 | Cradle | [m80-grip-cradle.stl](m80-grip-cradle.stl) | 28 g |
-| Saddle | [m80-grip-saddle.stl](m80-grip-saddle.stl) | 14 g |
+| Saddle | [m80-grip-saddle.stl](m80-grip-saddle.stl) | 20 g |
 | Fork | [m80-grip-fork.stl](m80-grip-fork.stl) | 54 g |
 | Grip | [m80-grip-grip.stl](m80-grip-grip.stl) | 103 g |
 
@@ -52,8 +52,25 @@ Not known yet, and nothing here has been printed:
 - **Drops,** and how Ari would stow it.
 - **How close it's held.** The grip doesn't help with that. A soft chin rest on the cradle is the next idea.
 
-Printing: PETG if the printer allows it, PLA for a first try. The fork is one flat shape: print it lying down so the
-layers run along the arms. Print the grip standing up.
+### Printing it
+
+[m80-level-grip-plate.3mf](m80-level-grip-plate.3mf) holds all four parts, laid out the way they print. It fits a
+bed as small as 180 × 180 mm, which covers every Bambu printer. Open it in the printer's own program (Bambu Studio
+for a Bambu), choose the printer and the material there, and slice. The file holds shapes only, with no print
+settings, and it hasn't been opened in Bambu Studio yet: OpenSCAD reads it back correctly. The four STL files in the
+table are the same parts in the same positions, for printing one at a time.
+
+- **Material:** PLA for a first try. PETG is tougher if the printer allows it.
+- **Supports:** turn them on. Only the cradle uses them, under its top ring. The other three parts are shaped to
+  print without.
+- **A place to start, not tested:** 0.2 mm layers, 4 walls, 20% infill.
+- **How each part sits:** the fork lies flat so its layers run along the arms. The grip stands on its foot. The
+  saddle stands on one end. The cradle stands on its wide ring so the layers run around both rings, which is what
+  lets them clamp without splitting.
+- **If the library limits how long a print can run,** print the grip on its own. It is the biggest part.
+- **Holes come out a little tight.** Twist a drill bit through by hand if a screw or the rod won't go.
+
+`python3 plate.py` makes these files again from the model.
 
 ## The point-up head (version 0, an earlier idea)
 

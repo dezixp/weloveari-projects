@@ -1,4 +1,4 @@
-"""Checks for m80-retrofit.scad. Run with python3 -m unittest -v in cad/. Requires Manifold OpenSCAD.
+"""Checks for m80-retrofit.scad and m80-level-grip.scad. Run with python3 -m unittest -v in cad/. Requires Manifold OpenSCAD.
 
 The handle profile is estimated from a photograph, so these only show the parts are consistent with
 that estimate: nothing here says they fit a real microphone.
@@ -13,6 +13,7 @@ import tempfile
 import unittest
 
 import check_fit
+import plate
 
 MODEL = str(Path(__file__).with_name("m80-retrofit.scad"))
 EMPTY = "Current top level object is empty."
@@ -133,6 +134,59 @@ class LevelGrip(unittest.TestCase):
         for part in ("cradle", "saddle", "fork", "grip"):
             with self.subTest(part=part):
                 self.assertTrue(self.solid(part))
+
+
+class Plate(unittest.TestCase):
+    """plate.py: the print files for the level grip. Nothing here has been sliced or printed."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.directory = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.directory.cleanup)
+        for part in plate.LAYOUT:
+            plate.export(part, cls.directory.name)
+
+    def test_parts_sit_on_the_bed_and_fit(self):
+        offsets, boxes = plate.placed(self.directory.name)
+        spans = {}
+        for part, (low, high) in boxes.items():
+            self.assertAlmostEqual(low[2], 0, places=3, msg=part)
+            self.assertLess(high[2], plate.BED, part)
+            spans[part] = [(low[i] + offsets[part][i], high[i] + offsets[part][i]) for i in range(2)]
+            for near, far in spans[part]:
+                self.assertGreater(near, 5, part)
+                self.assertLess(far, plate.BED - 5, part)
+        parts = list(spans)
+        for i, one in enumerate(parts):
+            for other in parts[i + 1:]:
+                apart = max(max(a[0] - b[1], b[0] - a[1]) for a, b in zip(spans[one], spans[other]))
+                self.assertGreaterEqual(apart, plate.GAP - 0.01, f"{one} and {other}")
+
+    def test_only_the_cradle_needs_supports(self):
+        for part in plate.LAYOUT:
+            area = plate.flat_ceiling(plate.stl_path(part, self.directory.name))
+            if part == "cradle":
+                self.assertGreater(area, 300)
+            else:
+                self.assertLess(area, 1, part)
+
+    def test_saved_files_match_the_model(self):
+        total = 0
+        for part in plate.LAYOUT:
+            fresh = volume(plate.stl_path(part, self.directory.name))
+            self.assertAlmostEqual(volume(plate.stl_path(part)), fresh, places=3, msg=f"{part}: run plate.py again")
+            total += fresh
+        # Read the 3MF back with OpenSCAD, which did not write it.
+        reader = Path(self.directory.name) / "read.scad"
+        reader.write_text(f'import("{plate.PLATE.as_posix()}");')
+        back = Path(self.directory.name) / "read.stl"
+        args = [check_fit.openscad(), "--backend=manifold", "--export-format", "binstl", "-o", str(back), str(reader)]
+        result = subprocess.run(args, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertAlmostEqual(volume(back), total, places=2)
+        low, high = plate.box(back)
+        self.assertGreater(min(low[:2]), 5)
+        self.assertLess(max(high[:2]), plate.BED - 5)
 
 
 if __name__ == "__main__":
