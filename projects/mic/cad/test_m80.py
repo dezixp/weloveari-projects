@@ -143,7 +143,7 @@ class Plate(unittest.TestCase):
     def setUpClass(cls):
         cls.directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.directory.cleanup)
-        for part in plate.LAYOUT:
+        for part in list(plate.LAYOUT) + list(plate.DUMMY):
             plate.export(part, cls.directory.name)
 
     def test_parts_sit_on_the_bed_and_fit(self):
@@ -163,7 +163,7 @@ class Plate(unittest.TestCase):
                 self.assertGreaterEqual(apart, plate.GAP - 0.01, f"{one} and {other}")
 
     def test_only_the_cradle_needs_supports(self):
-        for part in plate.LAYOUT:
+        for part in list(plate.LAYOUT) + list(plate.DUMMY):
             area = plate.flat_ceiling(plate.stl_path(part, self.directory.name))
             if part == "cradle":
                 self.assertGreater(area, 300)
@@ -171,22 +171,44 @@ class Plate(unittest.TestCase):
                 self.assertLess(area, 1, part)
 
     def test_saved_files_match_the_model(self):
-        total = 0
-        for part in plate.LAYOUT:
-            fresh = volume(plate.stl_path(part, self.directory.name))
-            self.assertAlmostEqual(volume(plate.stl_path(part)), fresh, places=3, msg=f"{part}: run plate.py again")
-            total += fresh
-        # Read the 3MF back with OpenSCAD, which did not write it.
-        reader = Path(self.directory.name) / "read.scad"
-        reader.write_text(f'import("{plate.PLATE.as_posix()}");')
-        back = Path(self.directory.name) / "read.stl"
-        args = [check_fit.openscad(), "--backend=manifold", "--export-format", "binstl", "-o", str(back), str(reader)]
-        result = subprocess.run(args, capture_output=True, text=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertAlmostEqual(volume(back), total, places=2)
-        low, high = plate.box(back)
-        self.assertGreater(min(low[:2]), 5)
-        self.assertLess(max(high[:2]), plate.BED - 5)
+        for saved, layout in ((plate.PLATE, plate.LAYOUT), (plate.DUMMY_PLATE, plate.DUMMY)):
+            with self.subTest(plate=saved.name):
+                total = 0
+                for part in layout:
+                    fresh = volume(plate.stl_path(part, self.directory.name))
+                    self.assertAlmostEqual(volume(plate.stl_path(part)), fresh, places=3, msg=f"{part}: run plate.py again")
+                    total += fresh
+                # Read the 3MF back with OpenSCAD, which did not write it.
+                reader = Path(self.directory.name) / "read.scad"
+                reader.write_text(f'import("{saved.as_posix()}");')
+                back = Path(self.directory.name) / "read.stl"
+                args = [check_fit.openscad(), "--backend=manifold", "--export-format", "binstl", "-o", str(back), str(reader)]
+                result = subprocess.run(args, capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertAlmostEqual(volume(back), total, places=2)
+                low, high = plate.box(back)
+                self.assertGreater(min(low[:2]), 5)
+                self.assertLess(max(high[:2]), plate.BED - 5)
+
+    def test_stand_in_weighs_and_balances_like_a_mic_could(self):
+        """Filled with nickels it reaches the M80's published weight and balances where the saddle can reach."""
+        report = Path(self.directory.name) / "report.echo"
+        subprocess.run([check_fit.openscad(), "-o", str(report), "-D", 'part="report"', LevelGrip.MODEL],
+                       check=True, capture_output=True)
+        log = report.read_text()
+        seat, fit = (float(x) for x in re.search(r"coin_seat = ([\d.]+), coins_that_fit = (\d+)", log).groups())
+        low, high = ast.literal_eval(re.search(r"slide = (\[.*?\])", log).group(1))
+        pla = 1.24
+        shell = volume(plate.stl_path("dummy", self.directory.name)) * pla
+        cap = volume(plate.stl_path("dummy_cap", self.directory.name)) * pla
+        at = 184 - plate.centre_of_weight(plate.stl_path("dummy", self.directory.name))[2]
+        coins = 75
+        self.assertLessEqual(coins, fit)
+        total = shell + cap + coins * 5
+        self.assertAlmostEqual(total, 430, delta=5)
+        balance = (shell * at + cap * 187 + coins * 5 * (seat + coins * 1.95 / 2)) / total
+        self.assertGreater(balance, low + 3)
+        self.assertLess(balance, high - 3)
 
 
 if __name__ == "__main__":

@@ -70,7 +70,14 @@ table are the same parts in the same positions, for printing one at a time.
 - **If the library limits how long a print can run,** print the grip on its own. It is the biggest part.
 - **Holes come out a little tight.** Twist a drill bit through by hand if a screw or the rod won't go.
 
-`python3 plate.py` makes these files again from the model.
+### Testing it without the mic
+
+Nobody on the project has an M80. [m80-dummy-mic-plate.3mf](m80-dummy-mic-plate.3mf) is a stand-in to print: a
+hollow copy of the mic's outside ([shell](m80-dummy.stl), 53 g, and [cap](m80-dummy-cap.stl)) that takes 75 US
+nickels to reach the M80's 430 g. It should then balance about 93 mm from its closed end, inside the saddle's reach. It prints standing
+on its flat nose with no supports: add a brim. [The test write-up](../level-grip-test.md) says what to do with it.
+
+`python3 plate.py` makes all of these files again from the model.
 
 ## The point-up head (version 0, an earlier idea)
 

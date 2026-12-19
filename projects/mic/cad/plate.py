@@ -1,8 +1,9 @@
 """Make the files for printing the level grip: python3 plate.py in cad/. Requires Manifold OpenSCAD.
 
-Writes the four parts as STL files, each the way it sits on the printer's bed, and
-m80-level-grip-plate.3mf with all four laid out on one 180 mm bed. The 3MF holds shapes
-only: the slicer still chooses the printer, the material and the supports.
+Writes each part as an STL file, the way it sits on the printer's bed, and two 3MF files
+laid out for a 180 mm bed: m80-level-grip-plate.3mf (the four parts of the handle) and
+m80-dummy-mic-plate.3mf (a stand-in mic and its cap, for testing without an M80). The 3MF
+files hold shapes only: the slicer still chooses the printer, the material and the supports.
 """
 
 import math
@@ -16,14 +17,17 @@ import check_fit
 HERE = Path(__file__).parent
 MODEL = HERE / "m80-level-grip.scad"
 PLATE = HERE / "m80-level-grip-plate.3mf"
+DUMMY_PLATE = HERE / "m80-dummy-mic-plate.3mf"
 BED = 180  # mm, the smallest bed these have to fit
 GAP = 10
 # Where each part's corner goes on the bed, before the group is centred.
 LAYOUT = {"fork": (0, 0), "cradle": (0, 82), "grip": (75, 82), "saddle": (118, 82)}
+DUMMY = {"dummy": (0, 0), "dummy_cap": (58, 0)}
 
 
 def stl_path(part, directory=HERE):
-    return Path(directory) / f"m80-grip-{part}.stl"
+    name = part.replace("_", "-") if part in DUMMY else f"grip-{part}"
+    return Path(directory) / f"m80-{name}.stl"
 
 
 def export(part, directory=HERE):
@@ -59,20 +63,33 @@ def flat_ceiling(path):
     return total
 
 
-def placed(directory=HERE):
+def placed(directory=HERE, layout=LAYOUT):
     """Each part's offset on the bed, with the whole group centred."""
-    boxes = {part: box(stl_path(part, directory)) for part in LAYOUT}
-    corner = {part: (LAYOUT[part][0] - boxes[part][0][0], LAYOUT[part][1] - boxes[part][0][1]) for part in LAYOUT}
-    far = [max(corner[part][i] + boxes[part][1][i] for part in LAYOUT) for i in range(2)]
+    boxes = {part: box(stl_path(part, directory)) for part in layout}
+    corner = {part: (layout[part][0] - boxes[part][0][0], layout[part][1] - boxes[part][0][1]) for part in layout}
+    far = [max(corner[part][i] + boxes[part][1][i] for part in layout) for i in range(2)]
     shift = [(BED - far[i]) / 2 for i in range(2)]
-    return {part: (corner[part][0] + shift[0], corner[part][1] + shift[1]) for part in LAYOUT}, boxes
+    return {part: (corner[part][0] + shift[0], corner[part][1] + shift[1]) for part in layout}, boxes
 
 
-def write(directory=HERE, plate=PLATE):
-    offsets, _ = placed(directory)
+def centre_of_weight(path):
+    """Where a solid print of this STL balances, in mm."""
+    total = 0.0
+    moment = [0.0, 0.0, 0.0]
+    for a, b, c in triangles(path):
+        six = (a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+               + a[2] * (b[0] * c[1] - b[1] * c[0]))
+        total += six
+        for i in range(3):
+            moment[i] += six * (a[i] + b[i] + c[i]) / 4
+    return [m / total for m in moment]
+
+
+def write(directory=HERE, plate=PLATE, layout=LAYOUT, title="M80 level grip, version 0"):
+    offsets, _ = placed(directory, layout)
     objects = []
     items = []
-    for number, part in enumerate(LAYOUT, 1):
+    for number, part in enumerate(layout, 1):
         index = {}
         faces = []
         for triangle in triangles(stl_path(part, directory)):
@@ -85,7 +102,7 @@ def write(directory=HERE, plate=PLATE):
         items.append(f'<item objectid="{number}"/>')
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" '
              'xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
-             '<metadata name="Title">M80 level grip, version 0</metadata>'
+             f'<metadata name="Title">{title}</metadata>'
              f'<resources>{"".join(objects)}</resources><build>{"".join(items)}</build></model>')
     files = {
         "[Content_Types].xml": '<?xml version="1.0" encoding="UTF-8"?>\n<Types '
@@ -106,6 +123,7 @@ def write(directory=HERE, plate=PLATE):
 
 
 if __name__ == "__main__":
-    for part in LAYOUT:
+    for part in list(LAYOUT) + list(DUMMY):
         print(export(part).name)
     print(write().name)
+    print(write(plate=DUMMY_PLATE, layout=DUMMY, title="Stand-in for the M80, to fill with coins").name)

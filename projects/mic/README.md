@@ -37,6 +37,8 @@ mic hangs level on top, pointed at their mouth, the way a phone gimbal keeps a p
 
 It doesn't fix how close the mic is held. That is the next problem.
 
+Nothing has been printed yet. [The first test](level-grip-test.md) needs a 3D printer and some coins, not the mic.
+
 The 2025 mic was a **supercardioid**, which is why it has to point at the mouth. The cardioid predictions below
 apply to the earlier designs. A [sleeve or collar](cad/README.md#side-idea-a-sleeve-or-collar-for-the-wired-m80)
 for the same mic is a side idea.

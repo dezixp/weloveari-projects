@@ -8,7 +8,7 @@
 //
 // The pivot is the Y axis through the origin. The mic points along +X, at the guest.
 // The four printed parts (cradle, saddle, fork, grip) come out the way they sit on the printer's bed.
-part = "assembly"; // [assembly,cradle,saddle,fork,grip,collisions,saddle_check,report]
+part = "assembly"; // [assembly,cradle,saddle,fork,grip,dummy,dummy_cap,collisions,saddle_check,report]
 tilt = 0; // how far the handle leans, degrees. Positive: its foot swings away from the guest.
 pivot_at = 90; // where the pivot sits along the mic, from its cable end. Slide the saddle to balance.
 $fn = 96;
@@ -47,7 +47,19 @@ grip_len = 115;
 cable_d = 7;
 max_tilt = 35;
 
+// Stand-in mic, for testing without an M80: a hollow copy of its outside, filled with coins to the same weight.
+dummy_wall = 2;
+dummy_floor = 8; // solid at the cable end, then the hollow opens out at 45 degrees
+coin = [21.21,1.95,5]; // a US nickel: diameter, thickness, grams
+cap_plug = 6;
+head = [[133,21],[149,23],[155,23],[171,21],[177,19],[184,19]]; // the grille, with a flat nose to print on
+
 function dia(z) = lookup(z,stations);
+function outside(z) = z<=128 ? dia(z)/2 : lookup(z,concat([[128,20]],head));
+function hollow(z) = max(0,min(outside(z)-dummy_wall,z-dummy_floor));
+// The lowest point a coin can sit, found by stepping up from the cable end.
+function coin_seat(z=dummy_floor) = hollow(z)>=coin[0]/2+0.3 ? z : coin_seat(z+0.5);
+coins_that_fit = floor((mic_len-cap_plug-coin_seat())/coin[1]);
 function ring_out(z) = dia(z+ring_w/2)/2 + liner + ring_wall;
 rail_z0 = ring_out(rings[1]) - 1; // bottom of the rail, above the mic's centreline
 pivot_up = rail_z0 + rail_h + tube_d/2 + 1.5; // pivot above the mic's centreline
@@ -155,6 +167,25 @@ module grip() {
   }
 }
 
+module dummy() {
+  difference() {
+    rotate_extrude() polygon(concat([[0,0]],[for(z=[0:mic_len]) [outside(z),z]],[[0,mic_len]]));
+    rotate_extrude() polygon(concat([[0,dummy_floor]],[for(z=[dummy_floor+1:mic_len]) [hollow(z),z]],
+                                    [[hollow(mic_len),mic_len+1],[0,mic_len+1]]));
+    // for a cable tie, to hang a real cable off the tail
+    translate([0,0,dummy_floor/2]) along_y() cylinder(d=3.5,h=40,center=true,$fn=24);
+  }
+}
+// Closes the nose. Tape it on.
+module dummy_cap() {
+  nose = outside(mic_len);
+  cylinder(r=nose,h=2);
+  difference() {
+    cylinder(r=nose-dummy_wall-0.2,h=2+cap_plug);
+    translate([0,0,2]) cylinder(r=nose-2*dummy_wall-0.2,h=cap_plug+1);
+  }
+}
+
 module held() { rotate([0,tilt,0]) { fork(); grip(); } }
 
 if(part=="assembly") { mic(); color("#008982") cradle(); color("#1f5f8b") saddle(); color("#d9822b") held(); }
@@ -166,6 +197,9 @@ else if(part=="saddle") translate([0,0,saddle_len/2]) rotate([0,-90,0]) saddle()
 else if(part=="fork") translate([0,0,arm_x/2]) rotate([0,-90,0]) fork();
 // Standing on its foot.
 else if(part=="grip") translate([0,0,drop+bar_h+grip_len]) grip();
+// Standing on its nose, open end down. The cap prints with its plug up.
+else if(part=="dummy") translate([0,0,mic_len]) rotate([180,0,0]) dummy();
+else if(part=="dummy_cap") dummy_cap();
 // Both must be empty. The saddle is left out of the first: it is the pivot.
 else if(part=="collisions") intersection() { held(); union() { mic(); cradle(); } }
 else if(part=="saddle_check") intersection() { saddle(); union() { mic(); cradle(); } }
@@ -177,5 +211,6 @@ else if(part=="report") {
   echo(fork_inner_width=2*arm_in);
   echo(tilt_per_mm_off_balance=atan(1/pivot_up));
   echo(pull_back_at_10_degrees_Nmm=m*9.81*pivot_up*sin(10));
+  echo(coin_seat=coin_seat(),coins_that_fit=coins_that_fit,their_weight_g=coins_that_fit*coin[2]);
   echo(swing_period_s=2*PI*sqrt(inertia/(m*9.81*d)));
 }
