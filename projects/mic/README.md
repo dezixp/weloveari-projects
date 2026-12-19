@@ -30,17 +30,18 @@ settings behind it.
 
 ## Ideas worth trying
 
-1. **Settings that level every voice.** A compressor or automatic gain control brings quiet voices up and loud ones
-   down, so a mumbler at chest height and a shouter at the lips land at about the same level. A gate or expander
-   keeps the street down between lines, since leveling brings that up too. What's possible depends on what the mic
-   plugs into.
-2. **A grip that teaches the hold.** A sleeve for his mic that makes the right hold the easy one: a marked front, a
-   shape that points the ball at the mouth. 3D-printable and cheap to try.
-3. **A side-by-side mic test.** Same speaker, same beat, same settings: a classic cardioid, a supercardioid and an
-   omni, each held right, at the chest, at an angle and at arm's length. Which one keeps the voice on top of the beat
-   the way guests really hold it?
-4. **Stretch: a mic that tells you.** A small light on the mic that glows when the voice is coming through strong,
-   so a guest can see when they've got it right.
+The [research](research.md) changed the plan. A rough model of his setup says **where the mic points matters more
+than how far it is from the mouth**: his speakers are low and mouths are high, so a mic pointing up at the face
+keeps its deaf side toward the speakers. Held below the chin and pointing up, a guest can be turned up with almost
+no extra beat. At the chest pointing ahead, turning them up brings the beat up with them, and no setting fixes that.
+
+1. **Settings first.** The looper's own compressor on the guests' mic (the looper test below). Free.
+2. **Make it point up.** A holder where the mic hangs on a pivot below the ball, so its weight keeps the ball
+   pointing up however the handle is tilted. No motors, no battery. Hard parts: swinging, rattle, drops.
+3. **A mic that knows how it's held.** A printed collar with a motion sensor and a distance sensor that turns the
+   guest up only when the mic points up at a face, through the looper's MIDI control of the mic level. About $30 in
+   parts.
+4. **A cupping guard.** A soft printed flare that keeps hands off the ball. A cupped mic hears the speakers too.
 
 ## What we know so far
 
@@ -120,9 +121,9 @@ You need an RC-505mkII, a handheld dynamic mic, a speaker, and a phone to record
    Check MENU → INPUT → SETUP → STEREO LINK: with MIC on, both mic inputs share one setting.
 2. Stand about 1 m (3 ft) in front of the speaker. Holding the mic right, set the level (MENU → MIXER → MIC 2 IN) so your
    voice sits clearly on top of the beat. Don't touch it after this.
-3. Put the phone about 2 m (6 ft) in front of the speaker and record the same line four times: holding the mic
-   right, at your chest, at 45°, and at arm's length.
-4. Go to MENU → INPUT → DYNAMICS and set MIC2 COMP to 50. Record the four holds again. Then try 100.
+3. Put the phone about 2 m (6 ft) in front of the speaker and record the same line five times: at the lips, below
+   the chin pointing up, at the chest pointing up, at the chest pointing ahead, and at arm's length.
+4. Go to MENU → INPUT → DYNAMICS and set MIC2 COMP to 50. Record the five holds again. Then try 100.
 5. Note what you hear: does COMP change the live sound from the speaker, or only what gets recorded into a loop? How
    close does the chest hold get to the right hold? Does the street come up between lines (NS is there for that)?
    Does it sound squashed or start to ring?
@@ -138,13 +139,15 @@ You need a handheld mic, a speaker it plays through, a beat to play, and a phone
 2. Hold the mic right (ball an inch or two from your mouth, pointed at it) and set the volume so your voice sits
    clearly on top of the beat. Don't touch the settings after this.
 3. Put the phone about 2 m (6 ft) in front of the speaker, where the crowd would stand, and start recording.
-4. Say the same line four times: holding the mic right, at your chest, at 45°, and at arm's length.
+4. Say the same line five times: at the lips, below the chin pointing up, at the chest pointing up, at the chest
+   pointing ahead, and at arm's length.
 5. If you can, turn the mic up until the chest-height voice is as loud as the right hold, and note what happens:
    how loud the street gets, and whether it starts to ring. Raise it slowly and back off at the first hint of
    ringing; protect your ears and your speaker.
 6. If you have a compressor (many mixers and pedals do), do it again with the compressor on.
 7. Share the recordings with the mic model, the speaker, the distances and the settings you noted.
 
-**Status:** finding out what he uses. Known: a wired handheld for guests, small speakers low on the rig, and a
-compressor for each mic in his looper. Next: the mic's model, where it plugs in, and the looper test.
+**Status:** finding out what he uses, and testing the model. Known: a wired handheld for guests, small speakers low
+on the rig, and a compressor for each mic in his looper. Next: the looper test with the five holds, which checks the
+model before anyone builds ideas 2 to 4.
 **Lead:** open: the first person who wants to run it.
