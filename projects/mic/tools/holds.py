@@ -71,6 +71,37 @@ def levels(pattern, mic, axis):
     return db(voice), db(beat)
 
 
+def vertical_holds():
+    """Keep the acoustic center fixed and let gravity set the axis."""
+    for name, mic, axis in HOLDS:
+        if axis is None:
+            yield hold(name.split(",")[0] + ", straight up", mic, (0, 0, 1))
+
+
+def grip_axis(pitch, turn):
+    """Vertical handle, tipped capsule. Zero turn faces the guest, 180 faces the rig."""
+    p, t = map(math.radians, (pitch, turn))
+    return -math.sin(p) * math.cos(t), math.sin(p) * math.sin(t), math.cos(p)
+
+
+def grip_table():
+    """Compare identical capsule positions to the gravity head, including handed-off backwards."""
+    print("\nFixed grips versus straight up, same capsule position (dB).")
+    print("Positive voice is louder. Negative matched beat is better.")
+    print(f"{'hold':18} {'pitch':>5} {'turn':>5} " +
+          " ".join(f"{p + ' voice/beat':>25}" for p in PATTERNS))
+    for name, mic, up in vertical_holds():
+        for pitch in (18, 27):
+            for turn in (0, 45, 90, 180):
+                cells = []
+                for pattern in PATTERNS:
+                    v0, b0 = levels(pattern, mic, up)
+                    v, b = levels(pattern, mic, grip_axis(pitch, turn))
+                    cells.append(f"{v-v0:+.1f} / {b-b0-(v-v0):+.1f}")
+                print(f"{name.split(',')[0]:18} {pitch:5} {turn:5} " +
+                      " ".join(f"{cell:>25}" for cell in cells))
+
+
 def table():
     """For each hold: how far the voice drops, and how much more beat the mic sends once the voice is turned back up
     to where it was. The reference for both is a cardioid mic held at the lips. More beat means the guest sits lower
@@ -79,7 +110,7 @@ def table():
     print("Compared with a cardioid mic held at the lips (dB). Voice: how much quieter the voice is.")
     print("The other columns: how much more beat the mic picks up once the voice is turned back up.\n")
     print(f"{'hold':44} {'voice':>6} " + " ".join(f"{p:>14}" for p in PATTERNS))
-    for name, mic, axis in HOLDS:
+    for name, mic, axis in [*HOLDS, *vertical_holds()]:
         cells = []
         for pattern in PATTERNS:
             v, b = levels(pattern, mic, axis)
@@ -90,3 +121,4 @@ def table():
 
 if __name__ == "__main__":
     table()
+    grip_table()

@@ -28,21 +28,34 @@ A mic that's always at the mouth (a headset or a clip-on) fixes the distance, bu
 and less hygienic than passing a handheld. So the answer is probably a mix: the mic, the way it's held, and the
 settings behind it.
 
+## First prototype for the existing mic
+
+Start with a [removable grip on the wired handheld](research.md#retrofit-on-the-wired-handheld).
+There are [two versions to print](cad/README.md#retrofit-for-the-wired-m80): a long sleeve and a short collar.
+The 2025 mic was a **supercardioid**. Keep the straight-up versus 18° comparison first
+and measure both with the actual mic before choosing any angle. The cardioid predictions
+below apply to the alternative designs.
+
 ## Ideas worth trying
 
-The [research](research.md) changed the plan. A rough model of his setup says **where the mic points matters more
-than how far it is from the mouth**: his speakers are low and mouths are high, so a mic pointing up at the face
-keeps its deaf side toward the speakers. Held below the chin and pointing up, a guest can be turned up with almost
-no extra beat. At the chest pointing ahead, turning them up brings the beat up with them, and no setting fixes that.
+![Like this: the mic close to the mouth and pointed at it. Not like this: the mic at the chest, pointed at the speakers](hold-the-mic.png)
+
+The [model](research.md) predicts that a chest-high cardioid pointed straight up picks up about 23 dB
+less beat than one pointed ahead, once the voice levels match. It still picks up about 22 dB more beat
+than the reference at the lips. Below the chin, aiming toward the mouth looks better than pointing
+straight up. We can [test that difference](#test-the-angle-before-printing) with an ordinary mic.
 
 1. **Settings first.** The looper's own compressor on the guests' mic (the looper test below). Free.
 2. **Make it point up** (the one we're building: [the design](cad/)). The guest holds a handle at any angle; inside
-   the head, the capsule hangs in two pivoting rings with its weight below, so it always points up. No motors, no
+   the head, the capsule hangs in two pivoting rings with its weight below, to keep it pointing up within its travel. No motors, no
    battery. Hard parts: swinging, rattle, drops, and the head's size.
 3. **A mic that knows how it's held.** A printed collar with a motion sensor and a distance sensor that turns the
    guest up only when the mic points up at a face, through the looper's MIDI control of the mic level. About $30 in
    parts.
 4. **A cupping guard.** A soft printed flare that keeps hands off the ball. A cupped mic hears the speakers too.
+5. **Choose between six capsules.** The [array simulation](research.md#can-an-array-recover-a-bad-hold)
+   uses a copy of the beat to choose a cleaner direction when the guest points the mic away.
+   A physical test still needs synchronized channels and a suitable feed.
 
 ## What we know so far
 
@@ -56,8 +69,9 @@ From published sources only. Anything not listed here, we don't know yet.
   numbers on a keypad. *(ROLI)*
 - **The BOSS RC-505mkII loop station is the core.** It records everything and keeps the time; Ableton Live is "mostly
   a patch bank" for his instruments. *(BOSS)*
-- **The mic and speakers aren't named** in any write-up we've found: just "a mic that he passes to complete
-  freestylers to rap or sing into" and "a set of speakers." *(ROLI)*
+- **The [Rig Rundown at 3:15](https://www.youtube.com/watch?v=IQLl7fZ9YxI&t=195s) labels
+  the handheld Telefunken M80.** [Telefunken](https://www.telefunken-elektroakustik.com/products/m80?variant=45416998568022)
+  specifies a supercardioid dynamic. Confirm the current mic before fitting anything.
 - **The guests' mic is a wired handheld** on a long black-and-white braided cable that runs down into the rig, most
   often with a black foam windscreen on the ball. Ari uses his own headset mic (a boom on over-ear headphones), so
   the handheld is the guests' mic. *(Shorts)*
@@ -72,8 +86,10 @@ From published sources only. Anything not listed here, we don't know yet.
   the first thing to test. *(BOSS guide)*
 - **Outside, mixing is hard and screens are hard to see** in the sun, so a fix that needs him to look at a screen or
   adjust settings mid-stream probably won't work. *(BOSS)*
-- **He shows the whole rig in his [Rig Rundown](https://www.youtube.com/watch?v=IQLl7fZ9YxI)** (February 2025, shot
-  in Central Park). The mic, the speaker and how they connect may well be visible there.
+- **The rig has changed.** In the [February 2025 rundown](https://www.youtube.com/watch?v=IQLl7fZ9YxI&t=97s)
+  Ari describes separate headphone and speaker mixes and six Minirig speakers. In the
+  [ROLI walkthrough](https://www.youtube.com/watch?v=IWzDT_1-iFI&t=461s) he describes adding
+  two front speakers. The two-source simulation is a simplification.
 
 Sources:
 
@@ -95,16 +111,15 @@ Sources:
 Some of this can come from watching his videos. The rest only Ari and his team can answer, and the project waits on
 it before anyone builds anything:
 
-- Which mic it is (make and model). It's wired; the rest isn't known. *(Maybe visible in the Rig Rundown.)*
-- What it plugs into: one of the RC-505mkII's mic inputs, or something else. And which speakers. *(Maybe visible in
-  the Rig Rundown.)*
+- Whether the current guest mic is still the wired M80. Measure the grip taper and stowage clearance.
+- Where the guest mic connects, which speakers are active and how the stream and street mixes differ.
 - Whether the looper's COMP is already on for the guests' mic, and at what setting.
 - What else goes wrong besides quiet guests: wind, cold, street noise.
 - What he'd never change.
 
 ## How to help
 
-- **Name the mic or the speakers.** Watch the Rig Rundown, or any stream, and note the make and model and where the
+- **Check the current mic and speakers.** Watch a recent stream, and note the make and model and where the
   mic's cable plugs in, with the time in the video where it shows.
 - **Have an RC-505mkII?** Run the looper test below. It's the quickest way to find out whether the fix is a setting.
 - **Spot it on stream.** Note moments where a guest came out too quiet: the stream, the time, and how they held
@@ -112,7 +127,31 @@ it before anyone builds anything:
   [weloveari.com/songs](https://weloveari.com/songs) gets you to any moment.
 - **Run the second test below** if you have any mic and speaker, and share what you found.
 - **Sketch a grip** if you design or print things.
-- **Talk it through** in the project's thread in the Cypher: [weloveari.com/cypher](https://weloveari.com/cypher).
+
+## Test the angle before printing
+
+Use a directional handheld and a speaker playing the same short beat on repeat. Keep the mic out of
+the speaker mix for this test. Record the mic directly with fixed gain, compression and automatic
+level control off. A phone in the crowd would also hear the speaker directly.
+
+1. Mark a spot for the capsule 5 cm in front of the mouth and 10 cm below it. Keep the guest and
+   speaker still. Note the speaker height, distance and mic model.
+2. Point straight up. Record the same spoken line with the beat muted, then the beat alone with
+   the guest silent. Leave a few seconds of quiet to check background noise.
+3. **Try 18° toward the mouth first** as a comparison with upright. Rotate around the capsule and repeat.
+   Alternate straight up and 18° for three pairs. Then compare 27° with straight up at the chin.
+   Repeat at chest height (10 cm forward, 30 cm below, about 18° toward the mouth).
+4. For each take, subtract the voice level from the beat level using the same RMS meter in dB
+   and matching sections. For example, a beat at −30 dBFS and voice at −20 dBFS gives −10 dB.
+   Lower means less bleed. Compare the paired differences and report their range. Repeat noisy
+   or clipped takes.
+
+If aiming at the mouth consistently wins below the chin, try a grip that encourages that angle
+before building the moving head. The [model](research.md) predicts about a 7 dB advantage there.
+The [two grip designs](cad/README.md#directional-grips) use a rib or
+flat to show which way to point the mic by feel. At the chin the [model](research.md#what-if-the-grip-sets-the-angle)
+predicts about the same benefit for 18° and 27° with a cardioid, and a smaller penalty for 18°
+if the grip ends up backwards. The live looper test below answers a separate question about compression.
 
 ## The looper test (for anyone with an RC-505mkII)
 
@@ -120,7 +159,7 @@ You need an RC-505mkII, a handheld dynamic mic, a speaker, and a phone to record
 
 1. Plug the mic into MIC 2 and the speaker into MAIN OUT. Play a loop or the rhythm at a normal busking level.
    Check MENU → INPUT → SETUP → STEREO LINK: with MIC on, both mic inputs share one setting.
-2. Stand about 1 m (3 ft) in front of the speaker. Holding the mic right, set the level (MENU → MIXER → MIC 2 IN) so your
+2. Stand about 1 m (3 ft) in front of the speaker. Start with MIC2 COMP off. Holding the mic right, set the level (MENU → MIXER → MIC 2 IN) so your
    voice sits clearly on top of the beat. Don't touch it after this.
 3. Put the phone about 2 m (6 ft) in front of the speaker and record the same line five times: at the lips, below
    the chin pointing up, at the chest pointing up, at the chest pointing ahead, and at arm's length.
@@ -149,6 +188,5 @@ You need a handheld mic, a speaker it plays through, a beat to play, and a phone
 7. Share the recordings with the mic model, the speaker, the distances and the settings you noted.
 
 **Status:** finding out what he uses, and testing the model. Known: a wired handheld for guests, small speakers low
-on the rig, and a compressor for each mic in his looper. Next: the looper test with the five holds, which checks the
-model before anyone builds ideas 2 to 4.
+on the rig, and a compressor for each mic in his looper. Next, compare the angles and run the five-hold looper test before building a head.
 **Lead:** open: the first person who wants to run it.
