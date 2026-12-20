@@ -1,7 +1,7 @@
 """Make the files for printing the level grip: python3 plate.py in cad/. Requires Manifold OpenSCAD.
 
-Writes each part as an STL file, the way it sits on the printer's bed, and two 3MF files
-laid out for a 180 mm bed: m80-level-grip-plate.3mf (the four parts of the handle) and
+Writes each part as an STL file, the way it sits on the printer's bed, and centred 3MF files
+laid out for a 180 mm bed: m80-level-grip-plate.3mf (fork, cradle and saddle) plus the separate grip and coupon plates and
 m80-dummy-mic-plate.3mf (a stand-in mic and its cap, for testing without an M80). The 3MF
 files hold shapes only: the slicer still chooses the printer, the material and the supports.
 """
@@ -21,8 +21,17 @@ DUMMY_PLATE = HERE / "m80-dummy-mic-plate.3mf"
 BED = 180  # mm, the smallest bed these have to fit
 GAP = 10
 # Where each part's corner goes on the bed, before the group is centred.
-LAYOUT = {"fork": (0, 0), "cradle": (0, 82), "grip": (75, 82), "saddle": (118, 82)}
+LAYOUT = {"fork": (0, 0), "cradle": (0, 86), "saddle": (80, 86)}
+HANDLE = {"grip": (0, 0)}
+COUPON = {"coupon": (0, 0)}
 DUMMY = {"dummy": (0, 0), "dummy_cap": (58, 0)}
+
+
+JOBS = [(PLATE, LAYOUT, "M80 level grip v1"),
+        (HERE / "m80-handle-plate.3mf", HANDLE, "Handhold"),
+        (HERE / "m80-grip-coupon.3mf", COUPON, "Interface samples"),
+        (DUMMY_PLATE, DUMMY, "Stand-in for the M80, to fill with coins")]
+PARTS = [part for _, layout, _ in JOBS for part in layout]
 
 
 def stl_path(part, directory=HERE):
@@ -85,7 +94,7 @@ def centre_of_weight(path):
     return [m / total for m in moment]
 
 
-def write(directory=HERE, plate=PLATE, layout=LAYOUT, title="M80 level grip, version 0"):
+def write(directory=HERE, plate=PLATE, layout=LAYOUT, title="M80 level grip, version 1"):
     offsets, _ = placed(directory, layout)
     objects = []
     items = []
@@ -123,7 +132,7 @@ def write(directory=HERE, plate=PLATE, layout=LAYOUT, title="M80 level grip, ver
 
 
 if __name__ == "__main__":
-    for part in list(LAYOUT) + list(DUMMY):
+    for part in PARTS:
         print(export(part).name)
-    print(write().name)
-    print(write(plate=DUMMY_PLATE, layout=DUMMY, title="Stand-in for the M80, to fill with coins").name)
+    for path, layout, title in JOBS:
+        print(write(plate=path, layout=layout, title=title).name)

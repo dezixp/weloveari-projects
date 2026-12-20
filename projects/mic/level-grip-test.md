@@ -1,94 +1,126 @@
-# Testing the level grip without the real mic
+# Level grip v1 · first bench and handoff test
 
-The [level grip](cad/README.md#the-level-grip-the-one-were-building) has only been checked on a computer. This is
-the first real test. You don't need a Telefunken M80: a printed stand-in filled with coins takes its place.
+Use the [print order, hardware and assembly guide](cad/README.md#the-level-grip-the-one-were-building).
+Read the [failure ranking](level-grip-risks.md). Only [slicer estimates](level-grip-log.md) are available. These are proposed screening limits.
+A dummy made from the same trace cannot validate the trace, balance of a real mic, live noise or safe public use.
 
-**What this can tell us:** whether the parts go together, whether the mic stays level and settles quickly, whether a
-cable upsets it, and whether people who pick it up end with the mic pointed at their mouth.
+## Set up
 
-**What it can't:** whether the rings fit a real M80 (the stand-in is copied from the same photo tracing, so it has
-the same error), where a real M80 balances, and what the pivot sounds like through a mic. Those need the real mic.
+- Print the fit samples first. Log slicer time and actual time, plastic, temperatures, walls, layer height,
+  measured holes and every intervention. Fail a forced fit. Repeat after corrections.
+- Weigh the shell and cap. Dry-fit and thread the [paired catch ports](cad/README.md#hardware-and-assembly) before filling.
+  Solid PLA calculation in Plate gives 50.3 + 7.4 g. Start with 75 US nickels
+  (375 g). Roll them tightly in thin paper with spacers to centre the stack, pack the sides and ends
+  with light foam and tape the seated nose all around. Keep the taper contact areas clear.
+  Model seat is 19 mm from the tail, stack length 146.25 mm and plug starts at 170 mm.
+  Measured total including tape and packing must be **425–435 g**. Adjust ballast as needed.
+  Balance across a narrow padded edge three times, rotating the shell. Record millimetres from the tail.
+  The calculated centred stack gives 92.8 mm. Reject rattling or a shift over 2 mm after inversion.
+  Never move ballast just to make the slide reach.
+- Mark tail, ring edges, bolt positions and cap seam with removable witness marks. Work low over a padded bin.
+  Use a separate loose safety line for bench work, never taut during measurements. Keep faces, hair,
+  fingers and loose clothes out of the swing. Stop at any crack, sharp edge, snag, pinch or moving fastener.
+- Use a fixed square-on camera with a level reference and time stamps, preferably 60 fps. Mark the two
+  centreline endpoints. Measure pitch from horizontal using atan2(vertical rise, horizontal run).
+  At 184 mm length a 32 mm rise is about 10°. Measure handle lean separately. Save all repetitions.
 
-## What you need
+## Bench gates in order
 
-- The four printed parts and their hardware: see [Printing it](cad/README.md#printing-it) and the hardware list
-  above it.
-- The stand-in mic: print [m80-dummy-mic-plate.3mf](cad/m80-dummy-mic-plate.3mf) (a hollow shell and a cap, no
-  supports, add a brim because it is tall).
-- 75 US nickels ($3.75), or anything dense that fits a 22 mm tube. A kitchen scale.
-- Paper towel, tape, one cable tie, a ruler, a phone to film with.
-- A mic cable, if you have one.
+1. **Retention.** With the dummy supported and a slack backup, turn nose down for one minute, then
+   invert ten times. Fail for more than 1 mm migration or any rotation. Separately, over the bin,
+   ease the clamps until the dummy can slide. Lower it gently onto the catch. Require arrest within
+   3 mm without damage or knot slip. Watch both port edges and the eye. Fail if the backup line,
+   packing, cable or residual clamp friction takes the load instead of the catch.
+   Film a scale fixed to the cradle beside the shell mark. Support the shell from below and
+   verify free movement while the catch is slack. Ease the support away without a drop.
+   Measure peak travel from the original mark, including slack take-up and stretch. Stop at
+   3 mm if the catch has yet to support the full weight. If the load path is unclear, stop.
+   Restore clamps, marks and slack. Repeat after movement and cold.
+   This proves nothing about a real connector shoulder or its latch.
 
-## Build it
+   Copy the [blank arrest worksheet](cad/grip_arrest.csv) for each attempt. Enter positive distances
+   or zero for no movement. Use the greatest absolute migration during the hold and inversions.
+   Record peak travel separately during the eased-clamp test. Zero travel cannot demonstrate
+   free slide and slack take-up. Enter `yes` only for conditions observed throughout the relevant
+   step, `no` for failures and leave unknowns blank. Stop at the first failure and keep the record.
+   In `cad`, run `python3 grip_arrest.py record.csv` on the copy. Any missing or failed item blocks
+   progression. Even a complete record needs video review to confirm the load path.
 
-1. **Fill the stand-in.** Stand it on its closed end. Stack 75 nickels inside, pack paper towel on top so they
-   can't slide, press the cap in and tape it. It should weigh 430 g, the same as the M80: add or take out a coin
-   until it is within 5 g. It should balance on a finger about 93 mm from the closed end.
-2. **Put the cradle on.** Line both rings with the soft tape, slide them over the stand-in's narrow end and tighten
-   the two M3 screws. The flat nose is the "head" end.
-3. **Hang it.** Slide the saddle onto the rail from the small ring's end. Put the rod through one fork arm, an O-ring, the saddle, the other
-   O-ring and the other arm, with a lock nut on each end. Bolt the fork into the grip.
-4. **Balance it.** Hold the grip upright and slide the saddle until the stand-in sits level. Tighten the saddle's
-   two screws. Mark where the saddle ended up.
+2. **Clearance.** With hands below the bar, move slowly to ±40° and back. Check actual fasteners,
+   ears and gaps with a soft probe, never a finger. Record first approach or contact. Stop before trapping
+   the probe. Opposing 30° handle and 20° mic angles require 50° relative travel. Before releases,
+   support the dummy and slowly check the full ±50° path and room for overshoot in each configuration,
+   including both cable routes. Stop on interference or inadequate margin. Mark blocked runs untested.
+   Never force the pose or reduce the angles to pass. A sampled CAD sweep is no travel stop.
+3. **Balance.** Minimize drag, let go from both nose-high and nose-low, and measure final pitch.
+   Move the pivot toward the nose to raise it, toward the tail to lower it. Support the load and remove
+   the axle for bolt access as needed. Require both readings within 5° of horizontal, with at most 5°
+   between them. Move one index (2.5 mm) each way where possible. Expect about 3.6° change per step
+   near level for the mic alone. Investigate wrong direction, no response, or a range end. Restore and mark.
+4. **Release.** Fix the handle at −30°, 0° and +30°. At each angle physically displace the **mic**
+   to +20° then −20° from horizontal and release without a push, three times per direction.
+   Verify initial displacement on video. Require visible return, entry into ±5° by one second and
+   continuous residence there for the next two seconds on every run. No frozen starts, creeping or
+   repeated clicks. Adjust shims one step at a time, then repeat the whole set at one unchanged setting.
+   For one unchanged setup, run `python3 grip_release.py releases.csv` in `cad`. Use columns
+   `handle_deg,start_deg,trial,time_s,pitch_deg`, trials 1–3 per angle pair. Record signed pitch from
+   horizontal from release at time zero through at least 3 s, gaps ≤0.1 s. Keep every frame.
+   The first measured pitch must match the signed target. Keep off-target attempts separately and
+   repeat them without rounding them into compliance. Use exactly those five columns once each.
+   Keep a separate file per setup and link it to the build, mass, index and shim record.
+   Run one file at a time. Use signed atan2 angles in [−180°, +180°]. The final two seconds’
+   sample mean and peak-to-peak range help spot bias and residual swing. Compare both starts.
+   The script checks all 18 traces for timing only. It uses the first sample after the last
+   excursion, including any rebound after 3 s. A nonzero exit means failure or invalid evidence.
+   Review video for a push, sticking, contact, late drift and clicks. A clean trace alone cannot pass the gate.
+   With the mic free, also tip the handle through ±30° and hold. Require the same recovery.
+5. **Cable.** Repeat with a real lead and plug fixed coaxially behind the tail using a removable
+   taped fixture and the tail hole. Preserve the independent catch. Record plug mass, projection,
+   fixture mass and loop length. Hang 1.5 m beyond the bar strap. Record initial bias before rebalancing.
+   Repeat gates 2–4 with the loop bending left and right. Gently pull downstream in three directions.
+   Fail strap slip, jacket damage, contact, lost slack or failure to recover. Isolate the effect by
+   repeating without the lead. Missing plug or lead means **untested**. A cord tied to the tail alone
+   misses plug leverage. Do not claim flat wired operation.
+6. **Motion and weather.** Walk ten steps three times. Require pitch within ±10° throughout.
+   Film deliberate bouncing separately. Log peak error and recovery. Listen for clicks and squeaks in a
+   quiet room. Repeat after 50 handoff and stow cycles, then after a 30-minute soak at the intended
+   outdoor temperature with the actual cable. Record temperature, glove use, cycle times and loosening.
+   Repeat gates 1–5 cold. If conditions are unavailable mark cold untested. Dry before storage.
+   Do not pass a noisy, damaged or binding build on to people.
 
-## The tests
+## Uncoached hands
 
-Film each one from the side, with something level in the background (a shelf, a door frame). An easy way to read
-the angle: if the nose is 3 cm higher or lower than the tail, the mic is 10° off level.
+Ask permission before recording. Use the secured dummy only, with a spotter, clear floor and no dangling line
+to trip on. Keep images private. Stop before contact with a face. Use five new people per condition for
+a first screen. Randomly assign **first** exposure to bare, grip, or grip with cue. Keep the weighted
+dummy, cable setup, handoff height and spoken request the same. Balance which way the nose starts across
+trials. Say “Pretend this is a mic and say your name.” No demonstration or correction. Log the first grab
+and the hold during speech. Later crossover attempts are practice data only.
 
-| # | Test | What to do | It passes if |
-|---|---|---|---|
-| 1 | Fit | Put it together. Swing the grip as far as it goes each way. | Nothing needs forcing or filing. The grip leans at least 35° each way before it touches anything. |
-| 2 | Drag | Loosen the nuts until the mic swings freely, then tighten a little at a time. At each setting tilt the grip 30° and hold it. | There is a setting where the mic comes back to within 10° of level **and** stops moving within about a second. This is the test that matters most. |
-| 3 | Balance | With the drag set, move the saddle 5 mm toward the nose and hold the grip upright. | The mic tips by roughly 8° (the model says 1.5° for each mm). Then put the saddle back. |
-| 4 | Moving | Walk ten steps with it. Then bounce and wave it the way someone rapping would. | The mic stays within 10° of level while walking. Note what it does while bouncing: no pass mark yet. |
-| 5 | Cable | Tie a mic cable to the tail through the small hole, drop it through the slot in the fork's crossbar and let 1.5 m hang. Tug it. | The mic still sits within 10° of level, and a tug moves the grip, not the mic. |
-| 6 | Noise | In a quiet room, tilt and shake it next to your ear. | No click, squeak or rattle you can hear. This only catches loud faults: the real check needs a mic. |
-| 7 | Hands | See below. | At least 4 of 5 people end with the mic pointed at their mouth without being told how. |
-| 8 | Drop | Last of all, once, from waist height onto carpet. | Write down what broke or came loose. |
+For the cue trial tie a light, brightly coloured, floppy foam strip under the front ring at its screw,
+with no rigid core or projecting fastener. Trim the free end to reach 35 mm beyond the nose in side view,
+below the chin line. Use it as a visual distance reference only. Use fresh foam per person.
+Reject droop into the mechanism, snagging, contact or any change that fails the wired bench gates.
+Remove for stow. A trial without the cue is a separate condition. Keep it off live hardware pending noise review.
 
-Why 10°: this kind of mic loses less than a tenth of a decibel when it points 10° off the mouth, so closer than
-that buys nothing.
+Use two synchronized perpendicular views with a ruler in the working plane. Reconstruct the nose-to-lips
+distance and angle between the tail-to-nose and nose-to-mouth vectors. A side photo alone hides yaw.
+Count success only if the first grip is on the handhold, nose toward the speaker's mouth, no pivot contact,
+**20–50 mm gap and at most 15° aim error together** during the line. For bare score the same distance
+and aim without the handle criterion. Log misses, reversals and body grabs separately. Missing views are
+unscored, never successes. Require at least four of five grip successes and improvement over bare before
+expanding the trial. Five is a screen, not evidence of population performance.
 
-### The hands test
+## Last, impact and decision
 
-This is the reason the grip exists, so it is worth doing with care.
+With no people nearby, over a contained padded area, drop the secured dummy assembly once from measured
+waist height onto carpet. Record surface and orientation. Inspect every seam, eye, bolt and witness mark.
+Reject cracks, release, migration or new play. Repeat retention, clearance and wired release even if it looks
+fine. Retire the impact sample from handoffs. A carpet drop cannot establish pavement survival.
 
-1. Find five people who haven't seen it. Don't explain what it does.
-2. Hand each one the bare stand-in first: "Pretend this is a mic and say your name into it." Take a photo from the
-   side.
-3. Put the grip on a table and let them pick it up. Same line, same photo.
-4. For each photo write down: where the mic points (at the mouth, up, or away), how far the nose is from the mouth
-   (the stand-in is 18 cm long, which gives the scale), and whether they held the grip the right way round, with
-   the mic's nose toward them.
-
-Ask before taking anyone's photo, and keep the photos to yourself. Only the counts go in the results.
-
-## Write down
-
-| | Result |
-|---|---|
-| Printer and material | |
-| Did the parts fit? What needed fixing? | |
-| Stand-in's weight, and where the saddle ended up | |
-| Was there a drag setting that passed test 2? How long to settle? | |
-| Degrees of tip for 5 mm of saddle | |
-| Walking and bouncing | |
-| Cable | |
-| Any noise | |
-| Hands: with the bare stand-in, how many of 5 pointed it at their mouth? | |
-| Hands: with the grip, how many of 5? Typical distance from the mouth? | |
-| Drop | |
-
-Send the results, and a clip if you have one, as an [issue](https://github.com/dezixp/weloveari-projects/issues).
-
-## What the results decide
-
-- **No drag setting passes test 2:** the pivot needs a real damper, or the idea needs rethinking.
-- **It rattles:** the pivot needs a soft bushing before it goes near a real mic.
-- **People hold it the wrong way round:** the grip's shape needs to say more clearly which side faces you.
-- **People aim it right but hold it far away:** the next part to build is a rest that sets the distance.
-- **Everything passes:** the next step is someone with a real M80.
-
-If you own a different handheld mic, say which one. The cradle's rings can be remade to fit it, and then the noise
-test can be done properly.
+Record build mass, measured stowed size, all settings, every failure and skipped gate alongside the videos.
+If no single drag setting passes, revisit friction and damping. If it runs out of slide, record the actual
+balance and connector load before moving holes. If aim or distance fails, revisit the handoff and cue.
+A clean dummy run earns a supervised real-fit review only. Verify current mic, grille and windscreen clearance,
+latch and independent retention first. Then compare fixed-gain direct recordings bare versus mounted,
+same positions, separate voice, beat, silence and handling takes. Check live and stream mixes separately.

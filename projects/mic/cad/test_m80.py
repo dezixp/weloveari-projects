@@ -113,8 +113,8 @@ class LevelGrip(unittest.TestCase):
         return True
 
     def test_swings_clear(self):
-        for pivot in (73, 90, 99):
-            for tilt in (-40, -20, 0, 20, 40):
+        for pivot in [73, 99] + [72.5 + 2.5*i for i in range(11)]:
+            for tilt in (-90, -75, -65, -55, -40, -20, 0, 20, 40, 55, 65, 75, 90):
                 with self.subTest(pivot=pivot, tilt=tilt):
                     self.assertFalse(self.solid("collisions", f"pivot_at={pivot}", f"tilt={tilt}"))
 
@@ -124,11 +124,94 @@ class LevelGrip(unittest.TestCase):
                 self.assertFalse(self.solid("saddle_check", f"pivot_at={pivot}"))
 
     def test_planted_faults(self):
-        self.assertTrue(self.solid("collisions", "tilt=-55"))
+        self.assertTrue(self.solid("collisions", "tilt=-55", "drop=92"))
         self.assertTrue(self.solid("collisions", "drop=60", "tilt=-30"))
         self.assertTrue(self.solid("saddle_check", "slide_fit=-0.3"))
         code, log = self.run_part("saddle", "pivot_at=110")
         self.assertIn("The saddle can't reach that far along the rail", log)
+
+    def test_interface_gauges_and_faults(self):
+        for part, fault in [
+            ("joint", "reverse_joint=true"), ("joint_hole", "bolt_d=3.8"),
+            ("catch_check", "catch_d=2"), ("eye_check", "eye_d=2"), ("tie_check", "strap_d=3"), ("axle_check", "axle_d=4.8"),
+            ("dummy_check", "cap_fit=-0.2"), ("handle_check", "liner=0.3"),
+            ("saddle_check", "slide_fit=-0.3"),
+        ]:
+            with self.subTest(part=part):
+                self.assertFalse(self.solid(part))
+                self.assertTrue(self.solid(part, fault))
+
+    def test_independent_port_gauges(self):
+        self.assertFalse(self.solid("port_locations"))
+        self.assertFalse(self.solid("port_bridge"))
+        for fault in ("catch_at=107", "catch_y=0"):
+            self.assertTrue(self.solid("port_locations", fault))
+        # Oversized ports still pass a cord but cut through the bridge.
+        self.assertFalse(self.solid("port_locations", "catch_d=11"))
+        self.assertTrue(self.solid("port_bridge", "catch_d=11"))
+        self.assertTrue(self.solid("port_bridge", "dummy_wall=0.5"))
+
+    def test_eye_material_on_both_ears(self):
+        self.assertFalse(self.solid("eye_rims"))
+        for fault in ("eye_d=6", "pin_d=9", "rings=[65,120]"):
+            with self.subTest(fault=fault):
+                self.assertFalse(self.solid("eye_check", fault))
+                self.assertTrue(self.solid("eye_rims", fault))
+
+    def test_catch_tightens_nose_first(self):
+        def growth(*settings):
+            code, log = self.run_part("report", *settings)
+            self.assertIn("Current top level object is empty", log)
+            return float(re.search(r"leg_growth = ([-.0-9]+)", log).group(1))
+
+        # Each free leg must take up 2 mm slack before 3 mm of migration.
+        self.assertGreater(growth(), 2)
+        self.assertLess(growth("catch_at=4"), 0)  # original tail attachment
+        self.assertLess(growth("catch_at=72"), 2)  # too steep
+
+    def test_lock_stations(self):
+        for i in range(11):
+            pivot = 72.5 + 2.5*i
+            offset = 0 if pivot % 5 == 0 else (7.5 if pivot < 90 else -7.5)
+            self.assertFalse(self.solid("pin_check", f"pivot_at={pivot}", f"pin_offset={offset}"))
+            self.assertFalse(self.solid("saddle_check", f"pivot_at={pivot}"))
+        self.assertTrue(self.solid("pin_check", "pivot_at=91"))
+        self.assertTrue(self.solid("pin_check", "pin_d=2.8"))
+
+    def test_plug_and_head_envelopes(self):
+        for pivot in (72.5, 90, 99.5):
+            for tilt in (-40, -20, 0, 20, 40):
+                self.assertFalse(self.solid("wired_check", f"pivot_at={pivot}", f"tilt={tilt}"))
+        self.assertTrue(self.solid("wired_check", "tilt=65", "pivot_at=90"))
+
+    def test_wired_release_poses(self):
+        # Opposing 30 degree handle lean and 20 degree pitch require 50 degrees.
+        for i in range(11):
+            pivot = 72.5 + 2.5*i
+            for tilt in range(-50, 51, 5):
+                with self.subTest(pivot=pivot, tilt=tilt):
+                    self.assertFalse(self.solid("wired_check", f"pivot_at={pivot}", f"tilt={tilt}"))
+        self.assertTrue(self.solid("wired_check", "pivot_at=97.5", "tilt=50", "plug_r=40"))
+
+    def test_coupon_samples(self):
+        # Each interface must survive cropping as a separate, bed-supported solid.
+        def samples(*settings):
+            self.assertTrue(self.solid("coupon", *settings))
+            groups = {}
+            for tri in plate.triangles(self.out):
+                points = set(tri)
+                for v in tri:
+                    points.update(groups.get(v, ()))
+                for v in points:
+                    groups[v] = points
+            return sorted(round(max(p[2] for p in g)-min(p[2] for p in g), 2)
+                          for g in {id(v): v for v in groups.values()}.values()
+                          if abs(min(p[2] for p in g)) < 0.001)
+        expected = [2.4, 2.4, 10, 10, 14, 16]
+        self.assertEqual(samples(), expected)
+        self.assertLess(volume(self.out), 10)
+        self.assertNotEqual(samples("coupon_width=4"), expected)
+        self.assertGreater(volume(self.out), 10)
 
     def test_parts_render(self):
         for part in ("cradle", "saddle", "fork", "grip"):
@@ -137,17 +220,21 @@ class LevelGrip(unittest.TestCase):
 
 
 class Plate(unittest.TestCase):
-    """plate.py: the print files for the level grip. Nothing here has been sliced or printed."""
+    """plate.py: the print files for the level grip. These checks do not simulate extrusion."""
 
     @classmethod
     def setUpClass(cls):
         cls.directory = tempfile.TemporaryDirectory()
         cls.addClassCleanup(cls.directory.cleanup)
-        for part in list(plate.LAYOUT) + list(plate.DUMMY):
+        for part in plate.PARTS:
             plate.export(part, cls.directory.name)
 
     def test_parts_sit_on_the_bed_and_fit(self):
-        offsets, boxes = plate.placed(self.directory.name)
+        for _, layout, _ in plate.JOBS:
+            self.check_layout(layout)
+
+    def check_layout(self, layout):
+        offsets, boxes = plate.placed(self.directory.name, layout)
         spans = {}
         for part, (low, high) in boxes.items():
             self.assertAlmostEqual(low[2], 0, places=3, msg=part)
@@ -163,7 +250,7 @@ class Plate(unittest.TestCase):
                 self.assertGreaterEqual(apart, plate.GAP - 0.01, f"{one} and {other}")
 
     def test_only_the_cradle_needs_supports(self):
-        for part in list(plate.LAYOUT) + list(plate.DUMMY):
+        for part in plate.PARTS:
             area = plate.flat_ceiling(plate.stl_path(part, self.directory.name))
             if part == "cradle":
                 self.assertGreater(area, 300)
@@ -171,7 +258,7 @@ class Plate(unittest.TestCase):
                 self.assertLess(area, 1, part)
 
     def test_saved_files_match_the_model(self):
-        for saved, layout in ((plate.PLATE, plate.LAYOUT), (plate.DUMMY_PLATE, plate.DUMMY)):
+        for saved, layout, _ in plate.JOBS:
             with self.subTest(plate=saved.name):
                 total = 0
                 for part in layout:
@@ -198,15 +285,16 @@ class Plate(unittest.TestCase):
         log = report.read_text()
         seat, fit = (float(x) for x in re.search(r"coin_seat = ([\d.]+), coins_that_fit = (\d+)", log).groups())
         low, high = ast.literal_eval(re.search(r"slide = (\[.*?\])", log).group(1))
+        high = min(high, 97.5)  # Last lock station precedes the slide limit.
         pla = 1.24
         shell = volume(plate.stl_path("dummy", self.directory.name)) * pla
         cap = volume(plate.stl_path("dummy_cap", self.directory.name)) * pla
-        at = 184 - plate.centre_of_weight(plate.stl_path("dummy", self.directory.name))[2]
+        at = 174 - plate.centre_of_weight(plate.stl_path("dummy", self.directory.name))[2]
         coins = 75
         self.assertLessEqual(coins, fit)
         total = shell + cap + coins * 5
         self.assertAlmostEqual(total, 430, delta=5)
-        balance = (shell * at + cap * 187 + coins * 5 * (seat + coins * 1.95 / 2)) / total
+        balance = (shell * at + cap * (184 - plate.centre_of_weight(plate.stl_path("dummy_cap", self.directory.name))[2]) + coins * 5 * (seat + coins * 1.95 / 2)) / total
         self.assertGreater(balance, low + 3)
         self.assertLess(balance, high - 3)
 

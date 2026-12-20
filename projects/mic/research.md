@@ -32,6 +32,26 @@ of matched beat at the chin and 7.9 dB at the chest when tilted 18° toward the 
 These are two-source estimates, not M80 measurements. The rear pickup lobe matters.
 Record the direct mic, speaker mix and stream mix separately if available.
 
+## Why start the level grip horizontal
+
+Here the capsule faces the guest. Pitch is **up from horizontal**, so use `grip_axis(90 - pitch, 0)`
+in [holds.py](tools/holds.py). At each fixed capsule position take `v, b = levels("supercardioid", position, axis)`.
+The table shows changes from horizontal in voice v and in beat after matching voice (b − v). Positive beat is worse.
+The assumed mouth is at 1.55 m. These are point sources with a generic rear lobe and a rejection floor.
+
+| Forward / below mouth | 20° voice / beat change, dB | 25° voice / beat change, dB |
+|---|---:|---:|
+| 4 / 0 cm | −0.34 / +8.26 | −0.53 / +9.78 |
+| 5 / 10 cm | +2.08 / +6.55 | +2.45 / +7.31 |
+| 10 / 30 cm | +2.52 / +5.43 | +2.99 / +5.77 |
+
+At the last position the mouth is atan(30/10) = 71.6° up. Even 25° misses by 46.6°.
+The horizontal 4 cm voice estimate is 27.96 dB versus 5.11 dB at the chest, a 22.85 dB difference.
+For the grip, hand height and capsule height differ. With the hand halfway down the straight grip
+the model raises the centreline about 127 + 11 + 57.5 − 39.3 = 156 mm above the hand.
+Lift it the rest of the way. Start at 0°, then compare actual positions and recordings.
+A real grille, windscreen, speaker arrangement and moving cable may change the choice.
+
 ## How distance and aim change the mix
 
 [tools/holds.py](tools/holds.py) is a rough model of Ari's setup: a guest about 0.8 m (2.5 ft) in front of the rig,

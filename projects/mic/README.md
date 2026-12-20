@@ -1,14 +1,26 @@
-# A mic anyone can hold
+# LevelGrip · A mic anyone can hold
 
-Ari hands his mic to strangers on the street, and most of them have never held one. They hold it at their chest, at
-an angle, or out away from their mouth, and their voice comes out too quiet in his speaker, lost under the beat and
-the street.
+When Ari hands a mic to someone on the street, they often hold it at their chest or point it
+away from their mouth. Can we make a good mic position feel natural on the first try?
 
-**The goal: a mic setup where every guest comes through loud and clear in his speaker, however they hold it,
-outdoors, in any weather.**
+![LevelGrip V1 CAD render showing the orange handle leaning both ways while the mic stays horizontal](cad/m80-level-grip.jpg)
 
-This is a fan project. Nothing here comes from Ari or his team. When something works, we offer it to his team, and
-Ari decides whether he uses it.
+**LevelGrip V1** is a 3D-printable handle designed for the wired Telefunken M80. Hold the orange
+grip like a candle. The mic hangs from a pivot above its balance point, so gravity can bring it
+back toward horizontal as your wrist tips. No motors or batteries. You still have to lift the mic
+close to your mouth and point it toward you.
+
+**Ready for design review.** The picture shows the intended motion. Nothing has been printed yet.
+The CAD and software suite passed 42 tests, including clearance checks at all 11 balance settings.
+We still need to see how quickly it settles with a cable attached and whether the mechanism makes noise.
+Independent retention for a real mic remains unresolved. Use a weighted dummy for testing.
+
+**What would you change?** Which way would you grab it without instructions? Where might the cable
+snag or a finger get pinched? How would you secure the mic if the clamps slipped?
+
+[Design and print files](cad/README.md) · [First test print](level-grip-log.md) · [Bench tests](level-grip-test.md) · [Known risks](level-grip-risks.md)
+
+An independent fan project by DeZi xP. Ari and his team decide whether to use it.
 
 ## Why it's hard
 
@@ -33,11 +45,16 @@ settings behind it.
 People like to hold a mic like a candle, with its top pointing up. Ari keeps asking them to point the top at
 their mouth. So the first thing we're building is a [handle for the mic he already has](cad/README.md#the-level-grip-the-one-were-building),
 the wired [Telefunken M80](research.md#retrofit-on-the-wired-handheld). The guest holds the handle upright, and the
-mic hangs level on top, pointed at their mouth, the way a phone gimbal keeps a phone level. No motor, no battery.
+mic hangs across the top. Its weight is meant to keep it horizontal as the hand tips forward and back. No motor or battery.
 
-It doesn't fix how close the mic is held. That is the next problem.
+Version 1 has a hand-shaped grip, a longer fork, a bolt that locks the balance point and a place for a backup cord.
+The guest still has to lift the head near their lips and turn it toward them. The [angle comparison](research.md#why-start-the-level-grip-horizontal)
+favors starting level over a fixed upward tilt for keeping the beat out. We're trying a removable soft distance cue on the dummy only.
+See the [ranked risks](level-grip-risks.md) before building.
 
-Nothing has been printed yet. [The first test](level-grip-test.md) needs a 3D printer and some coins, not the mic.
+Start with [six small test pieces](level-grip-log.md) to check the rings, sliding parts and bolt holes
+before printing the full grip. Nothing has been printed yet. Follow the [weighted dummy test](level-grip-test.md)
+before considering a real mic.
 
 The 2025 mic was a **supercardioid**, which is why it has to point at the mouth. The cardioid predictions below
 apply to the earlier designs. A [sleeve or collar](cad/README.md#side-idea-a-sleeve-or-collar-for-the-wired-m80)
@@ -54,7 +71,7 @@ straight up. We can [test that difference](#test-the-angle-before-printing) with
 
 1. **Settings first.** The looper's own compressor on the guests' mic (the looper test below). Free.
 2. **A handle that keeps the mic level** (the one we're building: [the design](cad/README.md#the-level-grip-the-one-were-building)).
-   The guest holds it upright like a candle and the mic hangs level on top, pointed at their mouth. Hard parts:
+   The guest holds it upright like a candle and lifts the horizontal mic to mouth height. Hard parts:
    swinging, rattle, the cable, drops.
 3. **Make it point up** (an earlier idea: [the design](cad/README.md#the-point-up-head-version-0-an-earlier-idea)). The guest holds a handle at any angle; inside
    the head, the capsule hangs in two pivoting rings with its weight below, to keep it pointing up within its travel. No motors, no
@@ -118,8 +135,8 @@ Sources:
 
 ## What we need to know first
 
-Some of this can come from watching his videos. The rest only Ari and his team can answer, and the project waits on
-it before anyone builds anything:
+Some of this can come from watching his videos. The rest only Ari and his team can answer, and we need those answers
+before trying the grip on the rig.
 
 - Whether the current guest mic is still the wired M80. Measure the grip taper and stowage clearance.
 - Where the guest mic connects, which speakers are active and how the stream and street mixes differ.

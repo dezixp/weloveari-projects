@@ -2,82 +2,125 @@
 
 ## The level grip (the one we're building)
 
-![The same handle three times: tilted one way, upright, and tilted the other way. The mic on top stays level each time](m80-level-grip.jpg)
+![Three views of the model with the handle leaning either way and the mic held horizontally](m80-level-grip.jpg)
 
-People like to hold a mic like a candle, with its top pointing up. Ari keeps telling them to point the top at their
-mouth. [m80-level-grip.scad](m80-level-grip.scad) is a handle for the mic he already uses, the wired
-[Telefunken M80](../research.md#retrofit-on-the-wired-handheld), that turns the candle hold into the right one. It
-works like the handle of a phone gimbal, with no motor:
-
-- **The grip and fork (orange)** are what the guest holds, upright.
-- **The cradle (teal)** clamps onto the mic's handle with two rings.
-- **The saddle (blue)** slides along the cradle's rail and carries the pivot. The mic hangs from that one pivot,
-  38 mm above its centreline. With the pivot right above the point where the mic balances, the mic's own weight
-  keeps it level while the handle leans toward the guest or away.
-
-Leaning the handle sideways only rolls the mic around its own length, which doesn't change where it points. Turning
-it left or right, and how high and how close it is, are still up to the guest.
-
-| Part | File | Rough weight, printed solid |
-|---|---|---:|
-| Cradle | [m80-grip-cradle.stl](m80-grip-cradle.stl) | 28 g |
-| Saddle | [m80-grip-saddle.stl](m80-grip-saddle.stl) | 20 g |
-| Fork | [m80-grip-fork.stl](m80-grip-fork.stl) | 54 g |
-| Grip | [m80-grip-grip.stl](m80-grip-grip.stl) | 103 g |
-
-Lighter with normal infill. The mic itself is 430 g. Also needed: an M5 threaded rod about 85 mm long with two lock
-nuts (the pivot), two rubber O-rings or washers (they sit each side of the pivot, and tightening the nuts sets how
-freely it swings), two M3 × 16 screws and nuts (the rings), two M4 screws (to lock the saddle), one M4 × 35 bolt and
-nut (fork to grip), and 1 mm soft tape to line the rings.
-
-**Setting it up:** clamp the rings on, plug the cable in and drop it through the slot in the fork's crossbar, then
-slide the saddle until the mic sits level, or nose-up a little for guests who hold it low. Lock the saddle.
-
-**Checked on the computer** (`python3 -m unittest -v test_m80`): the handle swings 40° each way without touching the
-mic or the cradle, wherever the saddle sits, and the saddle slides without catching.
-
-**The numbers, from the file:** a mic 1 mm off balance sits 1.5° off level. At 10° off level its weight pulls it
-back with about 28 N·mm. Left to swing freely it would rock about once every 0.7 s, which is why the pivot needs
-some drag.
-
-Not known yet, and nothing here has been printed:
-
-- **Where the mic balances.** The saddle reaches from 73 to 99 mm from the mic's cable end. That range is a guess.
-- **The handle's real size.** It is traced from a photo, good to about 1 mm. The rings have 1 mm of tape to take up
-  some of that. The [gauge rings](#side-idea-a-sleeve-or-collar-for-the-wired-m80) would settle it.
-- **Swinging and rattle.** A pivot right next to a microphone can be heard. This is the biggest risk.
-- **The cable.** A stiff cable will push the mic off level. The slot in the crossbar is there to take the tug.
-- **Whether hands fall into place.** The grip has finger hollows on the far side and a thumb flat on the near side,
-  so the mic's head ends up toward the guest. That is a guess until strangers try it.
-- **Drops,** and how Ari would stow it.
-- **How close it's held.** The grip doesn't help with that. A soft chin rest on the cradle is the next idea.
+Version 1 is a passive mini boom for the wired M80. The orange handle turns about a single axle.
+The blue saddle and teal cradle hang below it. Balance the loaded rig so gravity tends to return the mic
+to horizontal. It cannot steer left or right, raise a low hand or follow a mouth.
+See [why level](../research.md#why-start-the-level-grip-horizontal), the [risks](../level-grip-risks.md)
+and the [test sheet](../level-grip-test.md). The picture shows intended positions, with hardware omitted.
+**[Six fit samples sliced](../level-grip-log.md) in reference profiles. No print or real mic trial yet.**
 
 ### Printing it
 
-[m80-level-grip-plate.3mf](m80-level-grip-plate.3mf) holds all four parts, laid out the way they print. It fits a
-bed as small as 180 × 180 mm, which covers every Bambu printer. Open it in the printer's own program (Bambu Studio
-for a Bambu), choose the printer and the material there, and slice. The file holds shapes only, with no print
-settings, and it hasn't been opened in Bambu Studio yet: OpenSCAD reads it back correctly. The four STL files in the
-table are the same parts in the same positions, for printing one at a time.
+Use the 3MF files as geometry only. Keep the supplied orientations. Each layout has over 5 mm edge clearance
+on 180 × 180 mm and stays below 180 mm tall in the Plate tests. Check purge lines and brims separately.
+Start with PETG for handling trials or PLA for indoor fit checks. Try 0.2 mm layers, four walls and 20% infill.
+Check bridges over small holes and the closed end of the dummy in preview. Block support inside bores.
 
-- **Material:** PLA for a first try. PETG is tougher if the printer allows it.
-- **Supports:** turn them on. Only the cradle uses them, under its top ring. The other three parts are shaped to
-  print without.
-- **A place to start, not tested:** 0.2 mm layers, 4 walls, 20% infill.
-- **How each part sits:** the fork lies flat so its layers run along the arms. The grip stands on its foot. The
-  saddle stands on one end. The cradle stands on its wide ring so the layers run around both rings, which is what
-  lets them clamp without splitting.
-- **If the library limits how long a print can run,** print the grip on its own. It is the biggest part.
-- **Holes come out a little tight.** Twist a drill bit through by hand if a screw or the rod won't go.
+1. **[Fit samples](m80-grip-coupon.3mf)** or [one STL](m80-grip-coupon.stl). Six loose pieces in one file.
+   Try 0.24 mm layers and three walls, using the same extrusion calibration as production.
+   The X1 Carbon 0.4 mm Generic PLA preview estimates 30m 29s, or 32m 22s with a 3 mm outer brim.
+   Inspect bridges and first-layer adhesion. Record actual settings and fit in the [log](../level-grip-log.md).
+2. **[Dummy and cap](m80-dummy-mic-plate.3mf)** ([body](m80-dummy.stl), [nose](m80-dummy-cap.stl)).
+   Both stand open joint or nose face down as supplied. Brim the 174 mm body. Test the rings on it.
+3. **[Fork, cradle and saddle](m80-level-grip-plate.3mf)**. The [fork](m80-grip-fork.stl) lies flat along
+   both arms. The [cradle](m80-grip-cradle.stl) stands on the big ring to keep strands around the hoops.
+   Support only its raised small ring and ears. Remove support fully. The [saddle](m80-grip-saddle.stl)
+   stands on its broad end. Confirm the slide before printing the handhold.
+4. **[Handhold](m80-handle-plate.3mf)** ([grip](m80-grip-grip.stl)). Flat on its side with the pocket up,
+   so strands run along the handle. The separate plate preserves bed clearance with this orientation.
 
-### Testing it without the mic
+Solid PLA at 1.24 g/cm³ times STL volume gives about 64 g fork, 29 g cradle, 21 g saddle and 104 g handhold.
+Normal infill changes that. Weigh the build with fasteners. The longer fork costs 35 mm of height over v0.
+Pivot to heel is 253 mm. A one-sided arm would hang the load off one side of the hand.
 
-Nobody on the project has an M80. [m80-dummy-mic-plate.3mf](m80-dummy-mic-plate.3mf) is a stand-in to print: a
-hollow copy of the mic's outside ([shell](m80-dummy.stl), 53 g, and [cap](m80-dummy-cap.stl)) that takes 75 US
-nickels to reach the M80's 430 g. It should then balance about 93 mm from its closed end, inside the saddle's reach. It prints standing
-on its flat nose with no supports: add a brim. [The test write-up](../level-grip-test.md) says what to do with it.
+### Fit samples
 
-`python3 plate.py` makes all of these files again from the model.
+Use the [labelled drawing](grip-fit-map.png) to identify the six loose pieces called the fit coupon.
+Cool before measuring. Keep a note of material, profile, actual bore sizes and any cleanup. Reject binding,
+cracks, drooping ceilings, excess play or any fit that needs force. Remove first-layer flare before changing CAD.
+
+- The two thin split hoops sample the taper about 68 and 124 mm from the cable end. Compare inside diameters
+  using calipers and the [face-specific targets](../level-grip-log.md#cooled-coupon--actual-measurements). Try the dummy at those stations with loose liner strips.
+  They sample bore size, not full clamp strength, badge passage or the real profile.
+- Slide the short rail through the blue part's channel by hand and align the centre holes.
+  Pass M3 through both and the smooth 5 mm axle through the round tube. Check for rocking.
+- Seat the narrow tongue slice in the open pocket slice and pass M4 across both. These are sections through
+  the bolt plane. They check width, bolt alignment and hole size. The full joint checks depth and reversal.
+- In [the model](m80-level-grip.scad), adjust `slide_fit` or `joint_fit` (0.30 mm per side), `pin_d`,
+  `bolt_d` or `axle_d` (3.5, 4.5, 5.5 mm) in 0.1 mm steps if needed. Keep the bolt snug without scraping.
+  Change `liner` for bore radius allowance. Regenerate all affected pieces and repeat the coupon and checks.
+  Never scale a whole plate to fix a hole.
+
+### Hardware and assembly
+
+Use flat washers and nylon-insert locknuts on all bolts. Sizes are starting lengths under the head.
+Check full nylon engagement and a thread or two beyond it. Trim or cap exposed ends. Reject crushed plastic.
+
+- Two M3 × 22–25 ring screws, one M3 × 30 saddle bolt, one M4 × 35 grip bolt.
+- One M5 × 90 pivot bolt with a smooth bearing span through the saddle, or a smooth 5 mm axle threaded
+  at both ends with two locknuts. Check shank length against the actual stack. Two low-friction nylon thrust
+  washers with thin shims or compliant backing, targeting 1.5 mm per side inside the fork. No thread on the bearing.
+- Removable soft lining in 0.5 mm increments, roughly 1–2.5 mm per side. Thin nonstretch braided cord
+  for the catch, a soft tie through the bar and a reusable padded cable strap. Contrasting grip tape,
+  soft foam for the optional dummy cue, padding for exposed hardware. Test supplies are on the test sheet.
+
+1. Unplug first. Trial the bare cradle from the tail, large ring leading toward the grille.
+   Centres are 64 and 120 mm from the tail. Keep the badge and grille clear. The photo error of ±1 mm
+   in diameter gives about 1.1–2.1 mm radial room from a nominal 1.6 mm. Fit removable strips in stages,
+   without dragging adhesive across the finish. Snug the two screws evenly. Leave a visible split.
+   If the ears touch, add liner. Stop for badge interference, marking or creep.
+2. **Dummy only.** Face the paired 3.5 mm ports at 105 mm down between the rings.
+   Before packing, thread thin nonstretch cord in one port and out the other. Keep the inside span
+   against the shell, clear of the coins. Weigh and balance the packed dummy outside the cradle.
+   Feed the free ends through the large ring toward the nose as it passes the ports. Fit lining
+   afterward. Stop if the cord catches. Run one leg down each side to the lower rear ear eye,
+   pass through both ears and tie a closed loop outside. Keep the knot clear of the split and screw.
+   Allow 1–2 mm slack per leg. Check again after packing, tightening and inversion. Reject sharp edges,
+   pinched cord, damaged strands or binding. Repeat the arrest test before trusting any change.
+   The tail hole is for the plug fixture. A direct loop to the tail or a connector **shortens** as the
+   dummy slips nose first. Never use that route as the catch. No real-mic attachment is validated.
+3. Slide the saddle on from the small ring end. Bolt across both cheeks and rail. The six rail holes
+   run from 75 to 100 mm every 5 mm. Use the middle cheek hole for 75 through 95 mm, or an outer hole
+   7.5 mm from centre for half steps. Lockable pivot range is 72.5–97.5 mm. Start at 92.5.
+4. Seat the offset fork tongue in the side pocket and through-bolt it. Put the grille above the thumb shelf,
+   finger hollows toward the cable. The joint blocks reversal, but the whole hanging unit can still be turned
+   around before inserting the axle. Insert axle, thrust washer, saddle, washer, far arm and locknut.
+   Take up side play without bowing the fork. Cover sharp ends. Keep hands below the crossbar.
+5. Leave a loose cable loop from the plug to the bar. Thread the soft tie through the closed 5 mm hole
+   and use it to secure the padded strap around the lead. Check jacket, bend and sweep. Tune balance with
+   the cable attached. Remove load before moving the cross bolt. For stow, support the head and wrap
+   the reusable strap around the parked assembly after freeing the cable. Never force it flat.
+
+### What the checks mean
+
+Run `python3 -m unittest` here. After changes run `python3 plate.py` to refresh files, then compare again.
+Plate checks bed bounds, flat ceilings, saved volumes and imported 3MFs. They do not simulate extrusion.
+LevelGrip checks sampled bare swings through ±90° at all 11 locks including the saddle, and a **separate** 48 mm head and
+65 × 24 mm plug envelope through ±40°, extended to ±50° in 5° steps at all 11 lock stations for release.
+A plug hits at +65° in a planted case. Neither includes flexible wire, cord,
+hands, padding, screw heads or windscreen. Stay within measured travel. Other faults include the old short fork,
+an oversized profile relative to the liner allowance, tight holes, reversed joint, misindexed lock, oversized nose plug
+and thickened coupon. Nose clearance is checked 0.01 mm off its seating face to isolate the plug.
+
+The model estimates 2.79 mm of straight cord growth per leg for 3 mm of nose-first motion.
+A tail attachment loses tension. Two fixed 3 mm probes check the documented ports independently
+of the cutters. A 1 × 6 × 2 mm block must remain solid inside the bridge between them.
+Planted faults shift or merge the ports, enlarge them through the bridge or thin the wall.
+A separate gauge requires material from radius 2.1 to 4 mm through the middle 5.8 mm of each rear ear
+around the nominal eye centre. An enlarged eye, encroaching screw hole or displaced rear ring
+can pass the cord probe and still fail this check. These gauges ignore bends at the ear, slack redistribution, stretch,
+knots and shell strength. Verify independent arrest physically. It does not restrain tail-first slip.
+
+The model's report puts the pivot 39.27 mm above centre. A point balance error of 1 mm gives atan(1/39.27)
+≈ 1.46°. A nearest 2.5 mm index leaves up to 1.25 mm or 1.82° inside range. At 10° the mic alone gives
+0.43 × 9.81 × 39.27 × sin(10°) ≈ 28.8 N·mm restoring torque. A 0.32 N sideways load at 90 mm can cancel it.
+The uniform rod estimate is 0.67 s per free swing. None of these predict damping or prove the cable behaves.
+
+Unknowns include real taper, badge, balance, connector and catch strength, layer strength, cold, wear,
+impact, pinch clearance, friction, rattle through a live mic, first grabs, actual mouth distance, sound,
+carry weight and stow space. Use the [bench gates](../level-grip-test.md) before any handoff.
 
 ## The point-up head (version 0, an earlier idea)
 
